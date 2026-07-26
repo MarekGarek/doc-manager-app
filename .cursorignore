@@ -1,0 +1,20 @@
+﻿# --- Frontend (React / Vite) ---
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/coverage/
+
+# --- Backend (Laravel) ---
+backend/vendor/
+backend/node_modules/
+backend/storage/
+backend/bootstrap/cache/
+backend/public/build/
+backend/public/hot
+backend/.env
+backend/.env.*
+backend/.phpunit.cache/
+
+# --- Spoločné ---
+**/*.log
+.DS_Store
