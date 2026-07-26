@@ -35,6 +35,17 @@
     Consolas, monospace;
 }
 
+/* Shared soft gradient — auth layout + AppPageBackdrop */
+.app-auth-backdrop {
+    background-color: var(--color-primary-100);
+    background-image: linear-gradient(
+      to right,
+      var(--color-primary-200) 0%,
+      var(--color-primary-50) 55%,
+      var(--color-primary-200) 100%
+    );
+  }
+
 code,
 pre {
   font-family: var(--font-mono);
