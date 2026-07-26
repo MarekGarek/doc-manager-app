@@ -1,7 +1,7 @@
 export function HomePage() {
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Doc Manager</h1>
+    <div className="font-mono">
+      <h2 className="text-2xl font-bold">Doc Manager</h2>
       <h2 className="mt-4 text-lg">Test app</h2>
       <p className="mt-4 text-base">
         Doc Manager je moderná aplikácia na správu a organizáciu vašich dokumentov.

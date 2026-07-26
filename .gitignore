@@ -5,3 +5,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Lokálne Cursor pravidlá (nesdílené v repozitári)
+.cursor/rules/local.mdc

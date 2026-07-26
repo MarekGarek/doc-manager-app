@@ -17,7 +17,7 @@ function AppErrorFallback({ error }: FallbackProps) {
   return (
     <div className="p-8" role="alert">
       <h1 className="text-xl font-semibold">Niečo sa pokazilo</h1>
-      <p className="mt-2 text-sm text-neutral-600">{message}</p>
+      <p className="mt-2 text-sm text-secondary-600">{message}</p>
     </div>
   )
 }

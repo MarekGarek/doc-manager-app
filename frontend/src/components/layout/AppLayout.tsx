@@ -1,14 +1,19 @@
 import { Outlet } from 'react-router-dom'
+import { AppFooter } from '@/components/layout/AppFooter'
+import { AppHeader } from '@/components/layout/AppHeader'
+import { AppSidebar } from '@/components/layout/AppSidebar'
 
 export function AppLayout() {
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900">
-      <header className="border-b border-neutral-200 bg-white px-6 py-4">
-        <span className="text-lg font-semibold">Doc Manager</span>
-      </header>
-      <main className="mx-auto max-w-5xl px-6 py-8">
-        <Outlet />
-      </main>
+    <div className="flex min-h-screen flex-col bg-secondary-50 text-secondary-900">
+      <AppHeader />
+      <div className="flex min-h-0 flex-1">
+        <AppSidebar />
+        <main className="min-w-0 flex-1 overflow-auto px-4 py-6 sm:px-6 sm:py-8">
+          <Outlet />
+        </main>
+      </div>
+      <AppFooter />
     </div>
   )
 }
