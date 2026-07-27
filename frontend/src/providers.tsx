@@ -1,22 +1,14 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import type { ReactNode } from 'react'
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 60_000,
-      retry: 1,
-    },
-  },
-})
+import { queryClient } from '@/lib/query-client'
 
 function AppErrorFallback({ error }: FallbackProps) {
   const message = error instanceof Error ? error.message : String(error)
   return (
     <div className="p-8" role="alert">
-      <h1 className="text-xl font-semibold">Niečo sa pokazilo</h1>
+      <h1 className="text-xl font-semibold">Something went wrong</h1>
       <p className="mt-2 text-sm text-secondary-600">{message}</p>
     </div>
   )

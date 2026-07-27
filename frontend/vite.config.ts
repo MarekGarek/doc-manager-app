@@ -16,5 +16,12 @@ export default defineConfig({
   },
   server: {
     open: true,
+    proxy: {
+      // Dev: browser calls same origin /api → Laravel on :8000 (php artisan serve)
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
   },
 })

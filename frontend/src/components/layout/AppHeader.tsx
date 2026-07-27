@@ -1,11 +1,10 @@
 import { FileText, LogOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui'
+import { useLogout } from '@/features/auth/hooks/use-logout'
 
 export function AppHeader() {
-  function handleLogout() {
-    // TODO: auth – clear session/token, redirect to /login
-  }
+  const logoutMutation = useLogout()
 
   return (
     <header className="border-b border-primary-800 bg-gradient-to-r from-primary-700 via-primary-500 to-primary-600">
@@ -21,7 +20,8 @@ export function AppHeader() {
         </Link>
         <Button
           variant="primary"
-          onClick={handleLogout}
+          onClick={() => logoutMutation.mutate()}
+          disabled={logoutMutation.isPending}
           aria-label="Logout"
           className="group relative shrink-0 overflow-hidden px-2.5 py-2 hover:bg-surface active:bg-surface sm:px-4"
         >
@@ -31,7 +31,9 @@ export function AppHeader() {
           />
           <span className="relative z-10 inline-flex items-center gap-2">
             <LogOut className="size-4 shrink-0" aria-hidden />
-            <span className="hidden sm:inline">Logout</span>
+            <span className="hidden sm:inline">
+              {logoutMutation.isPending ? 'Signing out…' : 'Logout'}
+            </span>
           </span>
         </Button>
       </div>

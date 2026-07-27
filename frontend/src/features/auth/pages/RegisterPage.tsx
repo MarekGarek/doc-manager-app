@@ -1,10 +1,13 @@
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { RegisterForm } from '@/components/auth/RegisterForm'
+import { GuestOnly } from '@/features/auth/components/GuestOnly'
 
 export function RegisterPage() {
   return (
-    <AuthLayout>
-      <RegisterForm />
-    </AuthLayout>
+    <GuestOnly>
+      <AuthLayout>
+        <RegisterForm />
+      </AuthLayout>
+    </GuestOnly>
   )
 }

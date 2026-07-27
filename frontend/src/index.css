@@ -31,6 +31,9 @@
 
   --color-surface: #ffffff;
 
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
 }

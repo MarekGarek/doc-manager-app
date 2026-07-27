@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Files,
   Settings,
+  Users,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/utils'
@@ -17,6 +18,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { to: '/documents', label: 'Documents', icon: Files },
+  { to: '/users', label: 'Users', icon: Users },
   { to: '/settings', label: 'System settings', icon: Settings },
 ]
 
