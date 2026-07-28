@@ -1,6 +1,6 @@
 import { FileText, LogOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui'
+import { PrimarySweepButton } from '@/components/ui'
 import { useLogout } from '@/features/auth/hooks/use-logout'
 
 export function AppHeader() {
@@ -18,24 +18,16 @@ export function AppHeader() {
             Doc-manager
           </h1>
         </Link>
-        <Button
-          variant="primary"
+        <PrimarySweepButton
           onClick={() => logoutMutation.mutate()}
           disabled={logoutMutation.isPending}
           aria-label="Logout"
-          className="group relative shrink-0 overflow-hidden px-2.5 py-2 hover:bg-surface active:bg-surface sm:px-4"
         >
-          <span
-            className="absolute inset-0 -translate-x-full bg-primary-50 transition-transform duration-500 ease-out group-hover:translate-x-0 group-active:bg-surface"
-            aria-hidden
-          />
-          <span className="relative z-10 inline-flex items-center gap-2">
-            <LogOut className="size-4 shrink-0" aria-hidden />
-            <span className="hidden sm:inline">
-              {logoutMutation.isPending ? 'Signing out…' : 'Logout'}
-            </span>
+          <LogOut className="size-4 shrink-0" aria-hidden />
+          <span className="hidden sm:inline">
+            {logoutMutation.isPending ? 'Signing out…' : 'Logout'}
           </span>
-        </Button>
+        </PrimarySweepButton>
       </div>
     </header>
   )
