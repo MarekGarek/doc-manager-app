@@ -5,7 +5,7 @@ import { AuthFieldError } from '@/components/auth/AuthFieldError'
 import { AuthFormButton } from '@/components/auth/AuthFormButton'
 import { AuthFormCard } from '@/components/auth/AuthFormCard'
 import { Input } from '@/components/ui'
-import { useRegister } from '@/features/auth/hooks/use-register'
+import { useRegister } from '@/features/auth/auth.hooks'
 import {
   registerFormSchema,
   type RegisterFormValues,

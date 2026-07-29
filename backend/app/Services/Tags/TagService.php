@@ -3,21 +3,20 @@
 namespace App\Services\Tags;
 
 use App\Models\Tag;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class TagService
 {
-    /**
-     * @return Collection<int, Tag>
-     */
-    public function list(): Collection
+    public function listPaginated(int $page, int $perPage): LengthAwarePaginator
     {
-        return Tag::query()->orderBy('name')->get();
+        return Tag::query()
+            ->orderBy('name')
+            ->paginate(perPage: $perPage, page: $page);
     }
 
     /**
-     * @param  array{name: string, color: string}  $data
+     * @param  array{name: string, background_color: string, text_color: string}  $data
      */
     public function create(array $data): Tag
     {
@@ -25,22 +24,26 @@ class TagService
     }
 
     /**
-     * @param  array{name?: string, color?: string}  $data
+     * @param  array{name?: string, background_color?: string, text_color?: string}  $data
      */
     public function update(Tag $tag, array $data): Tag
     {
         $newName = $data['name'] ?? null;
-        $color = $data['color'] ?? null;
+        $backgroundColor = $data['background_color'] ?? null;
+        $textColor = $data['text_color'] ?? null;
 
         if ($newName !== null && $newName !== $tag->name) {
-            DB::transaction(function () use ($tag, $newName, $color): void {
+            DB::transaction(function () use ($tag, $newName, $backgroundColor, $textColor): void {
                 DB::table('document_tag')
                     ->where('tag_name', $tag->name)
                     ->update(['tag_name' => $newName]);
 
                 $attributes = ['name' => $newName];
-                if ($color !== null) {
-                    $attributes['color'] = $color;
+                if ($backgroundColor !== null) {
+                    $attributes['background_color'] = $backgroundColor;
+                }
+                if ($textColor !== null) {
+                    $attributes['text_color'] = $textColor;
                 }
 
                 DB::table('tags')->where('name', $tag->name)->update($attributes);
@@ -49,8 +52,16 @@ class TagService
             return Tag::query()->findOrFail($newName);
         }
 
-        if ($color !== null) {
-            $tag->update(['color' => $color]);
+        $updates = [];
+        if ($backgroundColor !== null) {
+            $updates['background_color'] = $backgroundColor;
+        }
+        if ($textColor !== null) {
+            $updates['text_color'] = $textColor;
+        }
+
+        if ($updates !== []) {
+            $tag->update($updates);
         }
 
         return $tag->fresh();

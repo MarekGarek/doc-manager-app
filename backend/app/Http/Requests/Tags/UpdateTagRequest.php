@@ -29,7 +29,8 @@ class UpdateTagRequest extends FormRequest
                 'max:100',
                 Rule::unique('tags', 'name')->ignore($tag->name, 'name'),
             ],
-            'color' => ['sometimes', 'required', 'string', 'max:32'],
+            'background_color' => ['sometimes', 'required', 'string', 'max:32'],
+            'text_color' => ['sometimes', 'required', 'string', 'max:32'],
         ];
     }
 }

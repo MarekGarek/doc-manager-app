@@ -5,7 +5,7 @@ import { AuthFieldError } from '@/components/auth/AuthFieldError'
 import { AuthFormButton } from '@/components/auth/AuthFormButton'
 import { AuthFormCard } from '@/components/auth/AuthFormCard'
 import { Input } from '@/components/ui'
-import { useLogin } from '@/features/auth/hooks/use-login'
+import { useLogin } from '@/features/auth/auth.hooks'
 import {
   loginFormSchema,
   type LoginFormValues,

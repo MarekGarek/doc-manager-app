@@ -13,20 +13,59 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class DocumentService
 {
+    private const SORTABLE_COLUMNS = [
+        'id',
+        'name',
+        'original_filename',
+        'size',
+        'created_at',
+        'updated_at',
+    ];
+
+    private const FILTERABLE_COLUMNS = [
+        'name',
+        'original_filename',
+        'size',
+    ];
+
+    /**
+     * @param  list<array{field: string, operator: string, value: string}>  $filters
+     */
     public function listForUser(
         User $user,
         ?string $tagName,
         int $page,
         int $perPage,
+        string $sort,
+        string $direction,
+        array $filters,
     ): LengthAwarePaginator {
         $query = Document::query()
             ->where('user_id', $user->id)
-            ->with('tags')
-            ->orderByDesc('created_at');
+            ->with(['tags', 'user:id,login']);
 
         if ($tagName !== null && $tagName !== '') {
             $query->whereHas('tags', fn ($q) => $q->where('tags.name', $tagName));
         }
+
+        foreach ($filters as $filter) {
+            $field = $filter['field'];
+            if (! in_array($field, self::FILTERABLE_COLUMNS, true)) {
+                continue;
+            }
+
+            $value = $filter['value'];
+            if ($filter['operator'] === 'eq') {
+                $query->where($field, $value);
+            } else {
+                $escaped = addcslashes($value, '%_\\');
+                $query->where($field, 'like', '%'.$escaped.'%');
+            }
+        }
+
+        $sortColumn = in_array($sort, self::SORTABLE_COLUMNS, true) ? $sort : 'id';
+        $sortDirection = $direction === 'desc' ? 'desc' : 'asc';
+        $query->orderBy($sortColumn, $sortDirection);
 
         return $query->paginate(perPage: $perPage, page: $page);
     }
@@ -35,7 +74,7 @@ class DocumentService
     {
         $document = Document::query()
             ->where('user_id', $user->id)
-            ->with('tags')
+            ->with(['tags', 'user:id,login'])
             ->find($documentId);
 
         if ($document === null) {
@@ -53,9 +92,11 @@ class DocumentService
         $storagePath = $this->storeUploadedFile($user, $file);
 
         return DB::transaction(function () use ($user, $data, $file, $storagePath): Document {
+            $name = $this->resolveUniqueNameForUser($user, $data['name']);
+
             $document = Document::create([
                 'user_id' => $user->id,
-                'name' => $data['name'],
+                'name' => $name,
                 'storage_path' => $storagePath,
                 'original_filename' => $file->getClientOriginalName(),
                 'size' => $file->getSize(),
@@ -63,7 +104,7 @@ class DocumentService
 
             $document->tags()->sync($data['tags'] ?? []);
 
-            return $document->load('tags');
+            return $document->load(['tags', 'user:id,login']);
         });
     }
 
@@ -81,7 +122,7 @@ class DocumentService
                 $document->tags()->sync($data['tags']);
             }
 
-            return $document->fresh()->load('tags');
+            return $document->fresh()->load(['tags', 'user:id,login']);
         });
     }
 
@@ -106,5 +147,48 @@ class DocumentService
         $filename = $file->getClientOriginalName();
 
         return $file->storeAs($directory, $filename, 'local');
+    }
+
+    private function resolveUniqueNameForUser(User $user, string $requestedName): string
+    {
+        $baseName = trim($requestedName);
+        if ($baseName === '') {
+            return $requestedName;
+        }
+
+        $hasExactMatch = Document::query()
+            ->where('user_id', $user->id)
+            ->where('name', $baseName)
+            ->exists();
+
+        if (! $hasExactMatch) {
+            return $baseName;
+        }
+
+        $escapedBase = addcslashes($baseName, '%_\\');
+        $suffixPattern = $escapedBase.' (%)';
+
+        $existingNames = Document::query()
+            ->where('user_id', $user->id)
+            ->where(function ($query) use ($baseName, $suffixPattern): void {
+                $query->where('name', $baseName)
+                    ->orWhere('name', 'like', $suffixPattern);
+            })
+            ->pluck('name');
+
+        $maxSuffix = 0;
+        $numberedPattern = '/^'.preg_quote($baseName, '/').' \((\d+)\)$/';
+
+        foreach ($existingNames as $existingName) {
+            if ($existingName === $baseName) {
+                continue;
+            }
+
+            if (preg_match($numberedPattern, $existingName, $matches) === 1) {
+                $maxSuffix = max($maxSuffix, (int) $matches[1]);
+            }
+        }
+
+        return $baseName.' ('.($maxSuffix + 1).')';
     }
 }

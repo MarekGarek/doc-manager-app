@@ -2,6 +2,10 @@ import type { ReactNode } from 'react'
 import { Button, type ButtonProps } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
 
+/** Shared min width for “New …” actions on list pages (Documents, Tags). */
+export const primaryListActionButtonClass =
+  'w-full min-w-0 sm:w-auto sm:min-w-[10.75rem] sm:shrink-0'
+
 export type PrimarySweepButtonProps = ButtonProps & {
   children: ReactNode
 }

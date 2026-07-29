@@ -31,23 +31,57 @@
 
   --color-surface: #ffffff;
 
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-800: #991b1b;
   --color-danger-600: #dc2626;
   --color-danger-700: #b91c1c;
+  --color-danger-900: #7f1d1d;
 
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
 }
 
-/* Shared soft gradient — auth layout + AppPageBackdrop */
+/* Shared page fill — auth layout + AppPageBackdrop (neutral + subtle ruled-paper texture) */
 .app-auth-backdrop {
-    background-color: var(--color-primary-100);
-    background-image: linear-gradient(
+  --backdrop-line: color-mix(in srgb, var(--color-secondary-300) 28%, transparent);
+  --backdrop-margin: color-mix(in srgb, var(--color-secondary-400) 22%, transparent);
+
+  background-color: var(--color-secondary-100);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.625rem - 1px),
+      var(--backdrop-line) calc(1.625rem - 1px),
+      var(--backdrop-line) 1.625rem
+    ),
+    linear-gradient(
       to right,
-      var(--color-primary-200) 0%,
-      var(--color-primary-50) 55%,
-      var(--color-primary-200) 100%
+      transparent 0,
+      transparent calc(3rem - 1px),
+      var(--backdrop-margin) calc(3rem - 1px),
+      var(--backdrop-margin) 3rem,
+      transparent 3rem
+    ),
+    radial-gradient(
+      ellipse 90% 60% at 50% 0%,
+      var(--color-surface) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      var(--color-secondary-50) 0%,
+      var(--color-secondary-100) 42%,
+      var(--color-secondary-100) 100%
     );
-  }
+  background-size:
+    100% 1.625rem,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
 
 code,
 pre {

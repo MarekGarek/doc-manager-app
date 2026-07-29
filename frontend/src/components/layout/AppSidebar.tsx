@@ -4,7 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Files,
-  Settings,
+  Tag,
   Users,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -19,7 +19,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { to: '/documents', label: 'Documents', icon: Files },
   { to: '/users', label: 'Users', icon: Users },
-  { to: '/settings', label: 'System settings', icon: Settings },
+  { to: '/tags', label: 'Tags', icon: Tag },
 ]
 
 export function AppSidebar() {

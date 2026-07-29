@@ -18,7 +18,8 @@ class StoreTagRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100', 'unique:tags,name'],
-            'color' => ['required', 'string', 'max:32'],
+            'background_color' => ['required', 'string', 'max:32'],
+            'text_color' => ['required', 'string', 'max:32'],
         ];
     }
 }

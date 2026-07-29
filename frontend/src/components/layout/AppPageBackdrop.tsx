@@ -6,7 +6,7 @@ type AppPageBackdropProps = {
   className?: string
 }
 
-/** Shared `.app-auth-backdrop` fill for in-app routes (Documents, Settings, …). */
+/** Neutral ruled-paper backdrop (see `index.css` `.app-auth-backdrop`) for in-app routes. */
 export function AppPageBackdrop({ children, className }: AppPageBackdropProps) {
   return (
     <div

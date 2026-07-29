@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { AuthSessionLoading } from '@/features/auth/components/AuthSessionLoading'
-import { useAuthSession } from '@/features/auth/hooks/use-auth-session'
+import { useAuthSession } from '@/features/auth/auth.hooks'
 import { getAuthToken } from '@/lib/auth-token'
 
 type GuestOnlyProps = {

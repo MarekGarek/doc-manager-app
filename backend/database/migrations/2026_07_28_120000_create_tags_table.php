@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('tags', function (Blueprint $table) {
             $table->string('name', 100)->primary();
-            $table->string('color', 32);
+            $table->string('background_color', 32);
+            $table->string('text_color', 32);
             $table->timestamps();
         });
     }

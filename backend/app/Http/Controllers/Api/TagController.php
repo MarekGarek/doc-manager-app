@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tags\IndexTagsRequest;
 use App\Http\Requests\Tags\StoreTagRequest;
 use App\Http\Requests\Tags\UpdateTagRequest;
 use App\Models\Tag;
@@ -16,11 +17,15 @@ class TagController extends Controller
         //
     }
 
-    public function index(): JsonResponse
+    public function index(IndexTagsRequest $request): JsonResponse
     {
-        return response()->json([
-            'data' => $this->tagService->list(),
-        ]);
+        $validated = $request->validated();
+        $page = (int) ($validated['page'] ?? 1);
+        $perPage = (int) ($validated['per_page'] ?? 10);
+
+        $paginator = $this->tagService->listPaginated($page, $perPage);
+
+        return response()->json($paginator);
     }
 
     public function store(StoreTagRequest $request): JsonResponse

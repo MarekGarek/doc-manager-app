@@ -11,18 +11,25 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
+     * @var list<array{login: string, password: string}>
+     */
+    public const USERS = [
+        ['login' => 'Test', 'password' => 'test'],
+        ['login' => 'admin', 'password' => 'admin'],
+    ];
+
+    /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        User::create([
-            'login' => 'Test',
-            'password' => 'test',
-        ]);
+        foreach (self::USERS as $attributes) {
+            User::query()->updateOrCreate(
+                ['login' => $attributes['login']],
+                ['password' => $attributes['password']],
+            );
+        }
 
-        User::create([
-            'login' => 'admin',
-            'password' => 'admin',
-        ]);
+        $this->call(TagSeeder::class);
     }
 }

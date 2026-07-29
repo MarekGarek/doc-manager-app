@@ -24,14 +24,21 @@ class DocumentController extends Controller
     {
         $validated = $request->validated();
         $page = (int) ($validated['page'] ?? 1);
-        $perPage = (int) ($validated['per_page'] ?? 15);
+        $perPage = (int) ($validated['per_page'] ?? 10);
         $tag = $validated['tag'] ?? null;
+        $sort = (string) ($validated['sort'] ?? 'id');
+        $direction = (string) ($validated['direction'] ?? 'asc');
+        /** @var list<array{field: string, operator: string, value: string}> $filters */
+        $filters = $validated['filters'] ?? [];
 
         $paginator = $this->documentService->listForUser(
             $request->user(),
             $tag,
             $page,
             $perPage,
+            $sort,
+            $direction,
+            $filters,
         );
 
         return response()->json($paginator);
@@ -58,7 +65,7 @@ class DocumentController extends Controller
     public function show(Request $request, Document $document): JsonResponse
     {
         $this->documentService->assertOwnedByUser($document, $request->user());
-        $document->load('tags');
+        $document->load(['tags', 'user:id,login']);
 
         return response()->json($document);
     }

@@ -18,7 +18,8 @@ class Tag extends Model
      */
     protected $fillable = [
         'name',
-        'color',
+        'background_color',
+        'text_color',
     ];
 
     public function getRouteKeyName(): string

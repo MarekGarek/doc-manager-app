@@ -1,7 +1,7 @@
 import { FileText, LogOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PrimarySweepButton } from '@/components/ui'
-import { useLogout } from '@/features/auth/hooks/use-logout'
+import { useLogout } from '@/features/auth/auth.hooks'
 
 export function AppHeader() {
   const logoutMutation = useLogout()

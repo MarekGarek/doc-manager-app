@@ -2,12 +2,31 @@ import { useEffect, useId, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+/** Shared overlay alignment for create/delete dialogs (higher on desktop). */
+export const modalOverlayTopClass =
+  'sm:items-start sm:justify-center sm:pt-[min(8vh,3.5rem)]'
+
+/** Form dialogs: no inner scroll; dropdowns use portals. */
+export const modalFormPanelClass =
+  'max-h-[90vh] overflow-visible sm:max-h-none'
+
+export const modalFormBodyClass =
+  'overflow-visible px-3 py-3 sm:px-4 sm:py-3'
+
 export type ModalProps = {
   open: boolean
   onClose: () => void
   title: string
   children: ReactNode
+  /** Dialog panel (width, max-height, overflow). */
   className?: string
+  /** Inner content area below the header. */
+  bodyClassName?: string
+  /** Classes for the full-screen overlay flex container (positioning). */
+  overlayClassName?: string
+  headerClassName?: string
+  titleClassName?: string
+  closeButtonClassName?: string
 }
 
 export function Modal({
@@ -16,6 +35,11 @@ export function Modal({
   title,
   children,
   className,
+  bodyClassName,
+  overlayClassName,
+  headerClassName,
+  titleClassName,
+  closeButtonClassName,
 }: ModalProps) {
   const titleId = useId()
 
@@ -23,7 +47,13 @@ export function Modal({
     if (!open) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key !== 'Escape') return
+      const active = document.activeElement
+      if (active instanceof HTMLInputElement && active.type === 'color') {
+        active.blur()
+        return
+      }
+      onClose()
     }
 
     document.addEventListener('keydown', onKeyDown)
@@ -40,14 +70,25 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
+      className={cn(
+        'fixed inset-0 z-50 flex items-end justify-center p-4',
+        modalOverlayTopClass,
+        overlayClassName,
+      )}
       role="presentation"
     >
       <button
         type="button"
         aria-label="Close dialog"
         className="absolute inset-0 bg-secondary-900/45 backdrop-blur-[1px]"
-        onClick={onClose}
+        onClick={() => {
+          const active = document.activeElement
+          if (active instanceof HTMLInputElement && active.type === 'color') {
+            active.blur()
+            return
+          }
+          onClose()
+        }}
       />
       <div
         role="dialog"
@@ -58,23 +99,52 @@ export function Modal({
           className,
         )}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-secondary-200 bg-primary-100 px-4 py-3 sm:px-5">
+        <div
+          className={cn(
+            'flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5',
+            headerClassName ??
+              'border-secondary-200 bg-primary-100',
+          )}
+        >
           <h3
             id={titleId}
-            className="text-lg font-semibold text-secondary-900"
+            className={cn(
+              'text-lg font-semibold',
+              titleClassName ?? 'text-secondary-900',
+            )}
           >
             {title}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-secondary-600 transition-colors hover:bg-primary-100 hover:text-secondary-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400"
+            className={cn(
+              'rounded-md p-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+              closeButtonClassName ??
+                'text-secondary-600 hover:bg-primary-100 hover:text-secondary-900 focus-visible:outline-primary-400',
+            )}
             aria-label="Close"
           >
             <X className="size-5" aria-hidden />
           </button>
         </div>
-        <div className="overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
+        <div
+          className={cn(
+            'overflow-visible px-4 py-4 sm:px-5',
+            bodyClassName,
+          )}
+          onMouseDown={(event) => {
+            const target = event.target
+            if (!(target instanceof Element)) return
+            if (target.closest('input[type="color"], [data-color-swatch]')) return
+            const active = document.activeElement
+            if (active instanceof HTMLInputElement && active.type === 'color') {
+              active.blur()
+            }
+          }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   )
