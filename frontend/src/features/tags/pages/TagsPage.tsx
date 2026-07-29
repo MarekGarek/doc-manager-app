@@ -5,7 +5,9 @@ import {
   PageHeading,
   PrimarySweepButton,
   TablePagination,
+  listPageActionsRowClass,
   primaryListActionButtonClass,
+  primaryListActionIconClass,
   type TablePageSize,
 } from '@/components/ui'
 import { CreateTagModal } from '@/features/tags/components/CreateTagModal'
@@ -60,13 +62,13 @@ export function TagsPage() {
       <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-1 flex-col gap-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <PageHeading className="min-w-0 flex-1">Tags</PageHeading>
-          <div className="relative z-10 flex w-full min-w-0 items-center gap-2 sm:w-auto sm:shrink-0">
+          <div className={listPageActionsRowClass}>
             <PrimarySweepButton
               type="button"
               className={primaryListActionButtonClass}
               onClick={() => setCreateOpen(true)}
             >
-              <Plus className="size-4 shrink-0" aria-hidden />
+              <Plus className={primaryListActionIconClass} aria-hidden />
               <span className="truncate">New tag</span>
             </PrimarySweepButton>
             <TagsTableColumnSettings

@@ -2,8 +2,8 @@ import { Modal } from '@/components/ui'
 import {
   DeleteModalActions,
   DeleteModalWarning,
-  deleteModalModalProps,
 } from '@/components/ui/delete-modal'
+import { deleteModalModalProps } from '@/components/ui/delete-modal-styles'
 import { TagBadge } from '@/features/tags/components/TagBadge'
 import type { Tag as TagModel } from '@/features/tags/types'
 

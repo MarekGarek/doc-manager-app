@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react'
 import { Download, Pencil, Trash2 } from 'lucide-react'
 import { DataTable } from '@/components/ui/DataTable'
-import { tableTdClass, tableThClass } from '@/components/ui/table-styles'
+import {
+  tableBodyRowActiveClass,
+  tableBodyRowClass,
+  tableBodyRowSelectedClass,
+  tableTdClass,
+  tableHeaderRowClass,
+  tableThClass,
+} from '@/components/ui/table-styles'
+import { useTableRowSelection } from '@/components/ui/use-table-row-selection'
 import { TagBadge } from '@/features/tags/components/TagBadge'
 import { cn } from '@/lib/utils'
 import type { DocumentTableColumnVisibility } from '@/features/documents/document-table-columns'
@@ -19,6 +27,7 @@ type DocumentsTableProps = {
   editingId?: number | null
   isLoading?: boolean
   footer?: ReactNode
+  toolbar?: ReactNode
 }
 
 function formatDateTime(iso: string): string {
@@ -32,6 +41,10 @@ const thClass = tableThClass
 
 const tdClass = tableTdClass
 
+function documentRowKey(doc: DocumentListItem): number {
+  return doc.id
+}
+
 export function DocumentsTable({
   documents,
   columnVisibility,
@@ -43,7 +56,10 @@ export function DocumentsTable({
   editingId = null,
   isLoading = false,
   footer,
+  toolbar,
 }: DocumentsTableProps) {
+  const { isSelected, handleRowClick } = useTableRowSelection(documentRowKey)
+
   const show = (key: keyof DocumentTableColumnVisibility) =>
     columnVisibility[key]
 
@@ -54,9 +70,10 @@ export function DocumentsTable({
       emptyMessage="No documents yet."
       loadingMessage="Loading documents…"
       footer={footer}
+      toolbar={toolbar}
     >
       <thead>
-        <tr className="bg-primary-100">
+        <tr className={tableHeaderRowClass}>
           {show('id') && (
             <th scope="col" className={thClass}>
               ID
@@ -111,10 +128,12 @@ export function DocumentsTable({
         {documents.map((doc) => (
           <tr
             key={doc.id}
+            onClick={() => handleRowClick(doc)}
             className={cn(
-              'border-t border-secondary-100 transition-colors hover:bg-primary-50/90',
+              tableBodyRowClass,
+              isSelected(doc) && tableBodyRowSelectedClass,
               (editingId === doc.id || deletingId === doc.id) &&
-                'bg-primary-100/80 ring-1 ring-inset ring-primary-300',
+                tableBodyRowActiveClass,
             )}
           >
             {show('id') && (
@@ -207,7 +226,10 @@ export function DocumentsTable({
                     deletingId === doc.id ||
                     downloadingId === doc.id
                   }
-                  onClick={() => onDownload?.(doc)}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onDownload?.(doc)
+                  }}
                   className="rounded-md p-1.5 text-secondary-600 transition-colors hover:bg-primary-200/60 hover:text-primary-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 disabled:opacity-50"
                 >
                   <Download className="size-4" aria-hidden />
@@ -220,7 +242,10 @@ export function DocumentsTable({
                     deletingId === doc.id ||
                     downloadingId === doc.id
                   }
-                  onClick={() => onEdit?.(doc)}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onEdit?.(doc)
+                  }}
                   className="rounded-md p-1.5 text-secondary-600 transition-colors hover:bg-primary-200/60 hover:text-primary-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 disabled:opacity-50"
                 >
                   <Pencil className="size-4" aria-hidden />
@@ -233,7 +258,10 @@ export function DocumentsTable({
                     deletingId === doc.id ||
                     downloadingId === doc.id
                   }
-                  onClick={() => onDelete?.(doc)}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onDelete?.(doc)
+                  }}
                   className="rounded-md p-1.5 text-secondary-600 transition-colors hover:bg-danger-600/10 hover:text-danger-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600 disabled:opacity-50"
                 >
                   <Trash2 className="size-4" aria-hidden />

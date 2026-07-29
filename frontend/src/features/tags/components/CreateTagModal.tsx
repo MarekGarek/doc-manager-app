@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Button, Input, Modal, modalFormBodyClass, modalFormPanelClass } from '@/components/ui'
 import { TagBadge } from '@/features/tags/components/TagBadge'
 import { TagColorField } from '@/features/tags/components/TagColorField'
@@ -28,10 +28,6 @@ export function CreateTagModal({ open, onClose }: CreateTagModalProps) {
     setBackgroundColor(DEFAULT_TAG_BACKGROUND_COLOR)
     setTextColor(DEFAULT_TAG_TEXT_COLOR)
   }
-
-  useEffect(() => {
-    if (!open) resetForm()
-  }, [open])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

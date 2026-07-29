@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Settings } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { tableCheckboxClass } from '@/components/ui/table-styles'
+import {
+  tableCheckboxClass,
+  listPageIconButtonClass,
+  listPageIconClass,
+} from '@/components/ui/table-styles'
 import { cn } from '@/lib/utils'
 
 type TableColumnSettingsProps<T extends string> = {
@@ -63,14 +67,14 @@ export function TableColumnSettings<T extends string>({
       <Button
         type="button"
         variant="secondary"
-        className="px-2.5 py-2"
+        className={listPageIconButtonClass}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls={menuId}
         aria-label={ariaLabel}
         onClick={() => setOpen((value) => !value)}
       >
-        <Settings className="size-4" aria-hidden />
+        <Settings className={listPageIconClass} aria-hidden />
       </Button>
 
       {open && (

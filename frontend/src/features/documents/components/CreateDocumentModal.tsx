@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Button, Input, Modal, modalFormBodyClass, modalFormPanelClass } from '@/components/ui'
 import { useAuthSession } from '@/features/auth/auth.hooks'
 import { DocumentTagsPicker } from '@/features/documents/components/DocumentTagsPicker'
@@ -41,10 +41,6 @@ export function CreateDocumentModal({
     setFile(null)
     setSelectedTagNames([])
   }
-
-  useEffect(() => {
-    if (!open) resetForm()
-  }, [open])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

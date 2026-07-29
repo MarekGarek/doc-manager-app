@@ -10,7 +10,9 @@ export {
 export { PageHeading, type PageHeadingProps } from './PageHeading'
 export {
   PrimarySweepButton,
+  listPageActionsRowClass,
   primaryListActionButtonClass,
+  primaryListActionIconClass,
   type PrimarySweepButtonProps,
 } from './PrimarySweepButton'
 export { DataTable } from './DataTable'
@@ -22,7 +24,17 @@ export {
 } from './TablePagination'
 export { TableColumnSettings } from './TableColumnSettings'
 export {
+  tableBodyRowActiveClass,
+  tableBodyRowClass,
+  tableBodyRowSelectedClass,
   tableCheckboxClass,
+  tableChromeBgClass,
+  tableChromeBorderClass,
+  tableChromeSearchClass,
+  tableChromeSelectClass,
+  tableChromeTextClass,
+  tableHeaderRowClass,
   tableTdClass,
   tableThClass,
 } from './table-styles'
+export { useTableRowSelection } from './use-table-row-selection'

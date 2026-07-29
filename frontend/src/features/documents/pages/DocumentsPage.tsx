@@ -5,15 +5,15 @@ import {
   PageHeading,
   PrimarySweepButton,
   TablePagination,
+  listPageActionsRowClass,
   primaryListActionButtonClass,
+  primaryListActionIconClass,
   type TablePageSize,
 } from '@/components/ui'
 import { CreateDocumentModal } from '@/features/documents/components/CreateDocumentModal'
 import { DeleteDocumentModal } from '@/features/documents/components/DeleteDocumentModal'
-import {
-  buildListParamsFromUiState,
-  DocumentsListToolbar,
-} from '@/features/documents/components/DocumentsListToolbar'
+import { buildListParamsFromUiState } from '@/features/documents/build-documents-list-params'
+import { DocumentsListToolbar } from '@/features/documents/components/DocumentsListToolbar'
 import { DocumentsTable } from '@/features/documents/components/DocumentsTable'
 import { DocumentsTableColumnSettings } from '@/features/documents/components/DocumentsTableColumnSettings'
 import { EditDocumentModal } from '@/features/documents/components/EditDocumentModal'
@@ -54,13 +54,10 @@ export function DocumentsPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedNameSearch(nameSearch)
+      setPage(1)
     }, SEARCH_DEBOUNCE_MS)
     return () => window.clearTimeout(timer)
   }, [nameSearch])
-
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedNameSearch, tag, sort, direction])
 
   const handlePerPageChange = (nextPerPage: TablePageSize) => {
     setPerPage(nextPerPage)
@@ -114,13 +111,13 @@ export function DocumentsPage() {
       <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-1 flex-col gap-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <PageHeading className="min-w-0 flex-1">Documents</PageHeading>
-          <div className="relative z-10 flex w-full min-w-0 items-center gap-2 sm:w-auto sm:shrink-0">
+          <div className={listPageActionsRowClass}>
             <PrimarySweepButton
               type="button"
               className={primaryListActionButtonClass}
               onClick={() => setCreateOpen(true)}
             >
-              <Plus className="size-4 shrink-0" aria-hidden />
+              <Plus className={primaryListActionIconClass} aria-hidden />
               <span className="truncate">New document</span>
             </PrimarySweepButton>
             <DocumentsTableColumnSettings
@@ -131,27 +128,9 @@ export function DocumentsPage() {
           </div>
         </div>
 
-        <DocumentsListToolbar
-          nameSearch={nameSearch}
-          onNameSearchChange={setNameSearch}
-          tag={tag}
-          onTagChange={setTag}
-          sort={sort}
-          onSortChange={setSort}
-          direction={direction}
-          onDirectionChange={setDirection}
-          tagOptions={tagOptions}
-        />
-
         {isError && (
           <p className="text-sm text-danger-700" role="alert">
             Could not load documents. Please try again.
-          </p>
-        )}
-
-        {data && data.total > 0 && (
-          <p className="text-sm text-secondary-600">
-            Showing {data.from ?? 0}–{data.to ?? 0} of {data.total}
           </p>
         )}
 
@@ -169,6 +148,29 @@ export function DocumentsPage() {
           editingId={editingDocument?.id ?? null}
           deletingId={deletingDocument?.id ?? null}
           isLoading={listBusy}
+          toolbar={
+            <DocumentsListToolbar
+              attached
+              nameSearch={nameSearch}
+              onNameSearchChange={setNameSearch}
+              tag={tag}
+              onTagChange={(value) => {
+                setTag(value)
+                setPage(1)
+              }}
+              sort={sort}
+              onSortChange={(value) => {
+                setSort(value)
+                setPage(1)
+              }}
+              direction={direction}
+              onDirectionChange={(value) => {
+                setDirection(value)
+                setPage(1)
+              }}
+              tagOptions={tagOptions}
+            />
+          }
           footer={
             showPaginationFooter ? (
               <TablePagination
@@ -183,6 +185,7 @@ export function DocumentsPage() {
             ) : undefined
           }
         />
+
       </div>
 
       <CreateDocumentModal

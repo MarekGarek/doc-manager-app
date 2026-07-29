@@ -52,6 +52,24 @@ class DocumentEndpointsTest extends TestCase
         ]);
     }
 
+    public function test_store_accepts_pdf_upload(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+
+        $file = UploadedFile::fake()->create('report.pdf', 512, 'application/pdf');
+
+        $response = $this->asUser($user)->post('/api/documents', [
+            'name' => 'Quarterly report',
+            'file' => $file,
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('name', 'Quarterly report')
+            ->assertJsonPath('original_filename', 'report.pdf');
+    }
+
     public function test_store_keeps_requested_name_when_no_conflict_for_user(): void
     {
         Storage::fake('local');

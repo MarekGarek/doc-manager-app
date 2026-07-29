@@ -1,9 +1,14 @@
 import { useId } from 'react'
 import { ArrowDownAZ, ArrowUpAZ } from 'lucide-react'
 import { Button, Input } from '@/components/ui'
+import {
+  tableChromeBgClass,
+  tableChromeBorderClass,
+  tableChromeSearchClass,
+  tableChromeSelectClass,
+} from '@/components/ui/table-styles'
 import { cn } from '@/lib/utils'
 import type {
-  DocumentListParams,
   DocumentSortDirection,
   DocumentSortField,
 } from '@/features/documents/types'
@@ -27,6 +32,8 @@ type DocumentsListToolbarProps = {
   direction: DocumentSortDirection
   onDirectionChange: (value: DocumentSortDirection) => void
   tagOptions: string[]
+  /** Renders flush on top of the documents table (no gap, no outer radius). */
+  attached?: boolean
   className?: string
 }
 
@@ -40,6 +47,7 @@ export function DocumentsListToolbar({
   direction,
   onDirectionChange,
   tagOptions,
+  attached = false,
   className,
 }: DocumentsListToolbarProps) {
   const searchId = useId()
@@ -50,44 +58,45 @@ export function DocumentsListToolbar({
     onDirectionChange(direction === 'asc' ? 'desc' : 'asc')
   }
 
+  const selectClass = cn(
+    'w-full rounded-md border px-2.5 py-1.5 text-sm',
+    tableChromeSelectClass,
+  )
+
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 rounded-lg border border-primary-200/70 bg-surface p-3 shadow-sm sm:flex-row sm:flex-wrap sm:items-end',
+        'flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center',
+        tableChromeBorderClass,
+        tableChromeBgClass,
+        attached
+          ? 'border-0 border-b p-2 shadow-none'
+          : 'rounded-lg border p-2 shadow-sm',
         className,
       )}
     >
-      <div className="min-w-0 flex-1 sm:min-w-[12rem]">
-        <label
-          htmlFor={searchId}
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-secondary-700"
-        >
-          Search name
-        </label>
+      <div className="min-w-0 flex-1 sm:min-w-[10rem]">
         <Input
           id={searchId}
           type="search"
-          placeholder="Contains…"
+          placeholder="Search by name…"
+          aria-label="Search by name"
           value={nameSearch}
           onChange={(event) => onNameSearchChange(event.target.value)}
           autoComplete="off"
+          className={cn('px-2.5 py-1.5 text-sm', tableChromeSearchClass)}
         />
       </div>
 
-      <div className="min-w-0 flex-1 sm:max-w-[10rem]">
-        <label
-          htmlFor={tagId}
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-secondary-700"
-        >
-          Tag
-        </label>
+      <div className="min-w-0 flex-1 sm:max-w-[9.5rem]">
         <select
           id={tagId}
+          aria-label="Filter by tag"
           value={tag ?? ''}
           onChange={(event) =>
             onTagChange(event.target.value === '' ? null : event.target.value)
           }
-          className="w-full rounded-md border border-secondary-200 bg-surface px-3 py-2 text-sm text-secondary-900 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-400/30"
+          className={selectClass}
         >
           <option value="">All tags</option>
           {tagOptions.map((name) => (
@@ -98,33 +107,26 @@ export function DocumentsListToolbar({
         </select>
       </div>
 
-      <div className="flex min-w-0 flex-1 items-end gap-2 sm:max-w-[14rem]">
-        <div className="min-w-0 flex-1">
-          <label
-            htmlFor={sortId}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-secondary-700"
-          >
-            Sort by
-          </label>
-          <select
-            id={sortId}
-            value={sort}
-            onChange={(event) =>
-              onSortChange(event.target.value as DocumentSortField)
-            }
-            className="w-full rounded-md border border-secondary-200 bg-surface px-3 py-2 text-sm text-secondary-900 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-400/30"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:max-w-[12rem]">
+        <select
+          id={sortId}
+          aria-label="Sort by"
+          value={sort}
+          onChange={(event) =>
+            onSortChange(event.target.value as DocumentSortField)
+          }
+          className={cn(selectClass, 'min-w-0 flex-1')}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
         <Button
           type="button"
           variant="secondary"
-          className="shrink-0 px-2.5"
+          className="size-10 shrink-0 p-0"
           onClick={toggleDirection}
           aria-label={
             direction === 'asc' ? 'Sort ascending' : 'Sort descending'
@@ -132,9 +134,9 @@ export function DocumentsListToolbar({
           title={direction === 'asc' ? 'Ascending' : 'Descending'}
         >
           {direction === 'asc' ? (
-            <ArrowUpAZ className="size-4" aria-hidden />
+            <ArrowUpAZ className="size-5" aria-hidden />
           ) : (
-            <ArrowDownAZ className="size-4" aria-hidden />
+            <ArrowDownAZ className="size-5" aria-hidden />
           )}
         </Button>
       </div>
@@ -142,24 +144,3 @@ export function DocumentsListToolbar({
   )
 }
 
-export function buildListParamsFromUiState(options: {
-  page: number
-  perPage: number
-  nameSearch: string
-  tag: string | null
-  sort: DocumentSortField
-  direction: DocumentSortDirection
-}): DocumentListParams {
-  const trimmed = options.nameSearch.trim()
-  return {
-    page: options.page,
-    perPage: options.perPage,
-    sort: options.sort,
-    direction: options.direction,
-    tag: options.tag,
-    filters:
-      trimmed.length > 0
-        ? [{ field: 'name', operator: 'contains', value: trimmed }]
-        : [],
-  }
-}

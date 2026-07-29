@@ -23,7 +23,22 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
+      const contentType = error.response.headers['content-type']
+      if (
+        typeof contentType === 'string' &&
+        contentType.includes('application/json')
+      ) {
+        try {
+          const text = await error.response.data.text()
+          error.response.data = JSON.parse(text) as unknown
+        } catch {
+          // Keep original blob if parsing fails.
+        }
+      }
+    }
+
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       clearAuthToken()
       queryClient.removeQueries({ queryKey: authKeys.all })

@@ -1,7 +1,15 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { DataTable } from '@/components/ui/DataTable'
-import { tableTdClass, tableThClass } from '@/components/ui/table-styles'
+import {
+  tableBodyRowActiveClass,
+  tableBodyRowClass,
+  tableBodyRowSelectedClass,
+  tableTdClass,
+  tableHeaderRowClass,
+  tableThClass,
+} from '@/components/ui/table-styles'
+import { useTableRowSelection } from '@/components/ui/use-table-row-selection'
 import { cn } from '@/lib/utils'
 import { TagBadge } from '@/features/tags/components/TagBadge'
 import type { Tag, TagTableColumnVisibility } from '@/features/tags/types'
@@ -33,6 +41,10 @@ function ColorSwatch({ color, label }: { color: string; label: string }) {
   )
 }
 
+function tagRowKey(tag: Tag): string {
+  return tag.name
+}
+
 export function TagsTable({
   tags,
   columnVisibility,
@@ -43,6 +55,8 @@ export function TagsTable({
   isLoading = false,
   footer,
 }: TagsTableProps) {
+  const { isSelected, handleRowClick } = useTableRowSelection(tagRowKey)
+
   const show = (key: keyof TagTableColumnVisibility) => columnVisibility[key]
 
   return (
@@ -55,7 +69,7 @@ export function TagsTable({
       footer={footer}
     >
       <thead>
-        <tr className="bg-primary-200/90">
+        <tr className={tableHeaderRowClass}>
           {show('name') && (
             <th scope="col" className={tableThClass}>
               Name
@@ -85,10 +99,12 @@ export function TagsTable({
         {tags.map((tag) => (
           <tr
             key={tag.name}
+            onClick={() => handleRowClick(tag)}
             className={cn(
-              'border-t border-secondary-100 transition-colors hover:bg-primary-50/90',
+              tableBodyRowClass,
+              isSelected(tag) && tableBodyRowSelectedClass,
               (editingName === tag.name || deletingName === tag.name) &&
-                'bg-primary-100/80 ring-1 ring-inset ring-primary-300',
+                tableBodyRowActiveClass,
             )}
           >
             {show('name') && (
@@ -126,7 +142,10 @@ export function TagsTable({
                   type="button"
                   aria-label={`Edit ${tag.name}`}
                   disabled={isLoading || deletingName === tag.name}
-                  onClick={() => onEdit?.(tag)}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onEdit?.(tag)
+                  }}
                   className="rounded-md p-1.5 text-secondary-600 transition-colors hover:bg-primary-200/60 hover:text-primary-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 disabled:opacity-50"
                 >
                   <Pencil className="size-4" aria-hidden />
@@ -135,7 +154,10 @@ export function TagsTable({
                   type="button"
                   aria-label={`Delete ${tag.name}`}
                   disabled={isLoading || deletingName === tag.name}
-                  onClick={() => onDelete?.(tag)}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onDelete?.(tag)
+                  }}
                   className="rounded-md p-1.5 text-secondary-600 transition-colors hover:bg-danger-600/10 hover:text-danger-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600 disabled:opacity-50"
                 >
                   <Trash2 className="size-4" aria-hidden />

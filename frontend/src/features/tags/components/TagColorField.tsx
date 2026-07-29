@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react'
 import { Input } from '@/components/ui'
+import { normalizeHexForColorInput } from '@/features/tags/tag-color-utils'
 import { cn } from '@/lib/utils'
 
 type TagColorFieldProps = {
@@ -7,21 +8,6 @@ type TagColorFieldProps = {
   value: string
   onChange: (value: string) => void
   className?: string
-}
-
-/** Normalize to #rrggbb for `<input type="color">` when possible. */
-export function normalizeHexForColorInput(value: string): string {
-  const trimmed = value.trim()
-  const match3 = /^#([0-9a-fA-F]{3})$/.exec(trimmed)
-  if (match3) {
-    const [r, g, b] = match3[1]
-    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase()
-  }
-  const match6 = /^#([0-9a-fA-F]{6})$/.exec(trimmed)
-  if (match6) {
-    return `#${match6[1].toLowerCase()}`
-  }
-  return '#000000'
 }
 
 export function TagColorField({

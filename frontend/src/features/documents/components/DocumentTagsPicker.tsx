@@ -67,6 +67,11 @@ export function DocumentTagsPicker({
   const showDropdown =
     open && !disabled && (query.length > 0 || availableTags.length > 0)
 
+  const activeHighlightIndex =
+    filteredTags.length === 0
+      ? 0
+      : Math.min(highlightIndex, filteredTags.length - 1)
+
   const syncDropdownPosition = useCallback(() => {
     const anchor = anchorRef.current
     if (!anchor) return
@@ -95,10 +100,6 @@ export function DocumentTagsPicker({
       width: compactDropdown ? 'max-content' : rect.width,
     })
   }, [compactDropdown, dropdownPlacement])
-
-  useEffect(() => {
-    setHighlightIndex(0)
-  }, [query, filteredTags.length])
 
   useEffect(() => {
     const el = scrollRef.current
@@ -152,7 +153,7 @@ export function DocumentTagsPicker({
     const exact = filteredTags.find(
       (tag) => tag.name.toLowerCase() === normalized,
     )
-    const pick = exact ?? filteredTags[highlightIndex] ?? filteredTags[0]
+    const pick = exact ?? filteredTags[activeHighlightIndex] ?? filteredTags[0]
     if (pick) addTag(pick.name)
   }
 
@@ -220,7 +221,7 @@ export function DocumentTagsPicker({
               type="button"
               className={cn(
                 'flex w-full items-center px-3 py-2 text-left text-sm hover:bg-primary-50',
-                index === highlightIndex && 'bg-primary-50',
+                index === activeHighlightIndex && 'bg-primary-50',
               )}
               onMouseEnter={() => setHighlightIndex(index)}
               onMouseDown={(event) => event.preventDefault()}
@@ -317,6 +318,7 @@ export function DocumentTagsPicker({
               className="h-8 min-w-[6.5rem] w-28 shrink-0 border-0 bg-transparent px-1 py-0 shadow-none focus-visible:outline-none focus-visible:ring-0 sm:min-w-[7.5rem] sm:w-36"
               onChange={(event) => {
                 setQuery(event.target.value)
+                setHighlightIndex(0)
                 setOpen(true)
               }}
               onFocus={() => setOpen(true)}

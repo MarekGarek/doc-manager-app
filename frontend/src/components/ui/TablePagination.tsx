@@ -4,6 +4,14 @@ import {
   TABLE_PAGE_SIZE_OPTIONS,
   type TablePageSize,
 } from '@/lib/build-page-items'
+import {
+  tableChromeBgClass,
+  tableChromeBorderClass,
+  tableChromeSelectClass,
+  tableChromeTextClass,
+  tablePaginationNavButtonClass,
+  tablePaginationNavIconClass,
+} from '@/components/ui/table-styles'
 import { cn } from '@/lib/utils'
 
 type TablePaginationProps = {
@@ -33,11 +41,18 @@ function TablePagination({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 border-t border-primary-300/60 bg-primary-200/90 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4',
+        'flex flex-col gap-3 border-t px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4',
+        tableChromeBorderClass,
+        tableChromeBgClass,
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-2 text-sm text-secondary-800">
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-2 text-sm',
+          tableChromeTextClass,
+        )}
+      >
         <label htmlFor="table-page-size" className="whitespace-nowrap">
           Rows per page
         </label>
@@ -49,8 +64,9 @@ function TablePagination({
             onPerPageChange(Number(event.target.value) as TablePageSize)
           }
           className={cn(
-            'rounded-md border border-primary-900/20 bg-surface px-2.5 py-1.5 text-sm text-secondary-900',
-            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-200',
+            'rounded-md px-2.5 py-1.5 text-sm',
+            tableChromeSelectClass,
+            'focus-visible:outline-primary-500',
             'disabled:cursor-not-allowed disabled:opacity-50',
           )}
         >
@@ -73,20 +89,21 @@ function TablePagination({
             onClick={() => onPageChange(page - 1)}
             aria-label="Previous page"
             className={cn(
-              'inline-flex items-center justify-center rounded-md p-2 text-secondary-700 transition-colors',
-              'hover:bg-primary-200/60 hover:text-primary-900',
+              tablePaginationNavButtonClass,
+              'text-secondary-300 transition-colors',
+              'hover:bg-secondary-600/90 hover:text-white',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400',
               'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
             )}
           >
-            <ChevronLeft className="size-4" aria-hidden />
+            <ChevronLeft className={tablePaginationNavIconClass} aria-hidden />
           </button>
 
           {pageItems.map((item, index) =>
             item === 'ellipsis' ? (
               <span
                 key={`ellipsis-${index}`}
-                className="px-1 text-sm text-secondary-500"
+                className="px-1 text-sm text-secondary-400"
                 aria-hidden
               >
                 …
@@ -103,8 +120,8 @@ function TablePagination({
                   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400',
                   'disabled:cursor-not-allowed disabled:opacity-50',
                   item === page
-                    ? 'font-bold text-secondary-900 underline decoration-primary-600 decoration-2 underline-offset-4'
-                    : 'font-medium text-secondary-700 hover:bg-primary-200/50 hover:text-primary-900',
+                    ? 'font-bold text-white underline decoration-primary-400 decoration-2 underline-offset-4'
+                    : 'font-medium text-secondary-200 hover:bg-secondary-600/90 hover:text-white',
                 )}
               >
                 {item}
@@ -118,13 +135,14 @@ function TablePagination({
             onClick={() => onPageChange(page + 1)}
             aria-label="Next page"
             className={cn(
-              'inline-flex items-center justify-center rounded-md p-2 text-secondary-700 transition-colors',
-              'hover:bg-primary-200/60 hover:text-primary-900',
+              tablePaginationNavButtonClass,
+              'text-secondary-300 transition-colors',
+              'hover:bg-secondary-600/90 hover:text-white',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400',
               'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
             )}
           >
-            <ChevronRight className="size-4" aria-hidden />
+            <ChevronRight className={tablePaginationNavIconClass} aria-hidden />
           </button>
         </nav>
       )}

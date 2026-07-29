@@ -10,6 +10,7 @@ type DataTableProps = {
   isLoading?: boolean
   loadingMessage?: string
   footer?: ReactNode
+  toolbar?: ReactNode
 }
 
 export function DataTable({
@@ -21,6 +22,7 @@ export function DataTable({
   isLoading = false,
   loadingMessage = 'Loading…',
   footer,
+  toolbar,
 }: DataTableProps) {
   return (
     <div
@@ -29,6 +31,7 @@ export function DataTable({
         className,
       )}
     >
+      {toolbar}
       <div className="overflow-x-auto">
         <table
           className={cn('w-full border-collapse text-sm', minWidthClass)}

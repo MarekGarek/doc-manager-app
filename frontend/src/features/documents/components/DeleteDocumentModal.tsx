@@ -3,8 +3,8 @@ import { Modal } from '@/components/ui'
 import {
   DeleteModalActions,
   DeleteModalWarning,
-  deleteModalModalProps,
 } from '@/components/ui/delete-modal'
+import { deleteModalModalProps } from '@/components/ui/delete-modal-styles'
 import { TagBadge } from '@/features/tags/components/TagBadge'
 import type { DocumentListItem } from '@/features/documents/types'
 import { formatBytes } from '@/features/documents/utils/format-bytes'
