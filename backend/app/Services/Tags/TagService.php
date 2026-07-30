@@ -8,11 +8,16 @@ use Illuminate\Support\Facades\DB;
 
 class TagService
 {
-    public function listPaginated(int $page, int $perPage): LengthAwarePaginator
+    public function listPaginated(int $page, int $perPage, ?string $search = null): LengthAwarePaginator
     {
-        return Tag::query()
-            ->orderBy('name')
-            ->paginate(perPage: $perPage, page: $page);
+        $query = Tag::query()->orderBy('name');
+
+        if ($search !== null && $search !== '') {
+            $escaped = addcslashes($search, '%_\\');
+            $query->where('name', 'like', '%'.$escaped.'%');
+        }
+
+        return $query->paginate(perPage: $perPage, page: $page);
     }
 
     /**

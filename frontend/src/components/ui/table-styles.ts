@@ -34,7 +34,7 @@ export const tablePaginationNavButtonClass =
 export const tablePaginationNavIconClass = 'size-4 sm:size-6'
 
 export const tableThClass =
-  'whitespace-nowrap px-2 py-2 text-left text-[0.6875rem] font-semibold uppercase tracking-wide text-secondary-100 first:pl-3 last:pr-3 sm:px-3'
+  'whitespace-nowrap px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-secondary-100 first:pl-3 last:pr-3 sm:px-3'
 
 export const tableTdClass = 'px-2 py-2 first:pl-3 last:pr-3 sm:px-3'
 

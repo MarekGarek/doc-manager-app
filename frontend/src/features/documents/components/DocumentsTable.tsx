@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Download, Pencil, Trash2 } from 'lucide-react'
 import { DataTable } from '@/components/ui/DataTable'
+import { TableColumnHeader } from '@/components/ui/TableColumnHeader'
 import {
   tableBodyRowActiveClass,
   tableBodyRowClass,
@@ -11,14 +12,36 @@ import {
 } from '@/components/ui/table-styles'
 import { useTableRowSelection } from '@/components/ui/use-table-row-selection'
 import { TagBadge } from '@/features/tags/components/TagBadge'
+import type { Tag } from '@/features/tags/types'
 import { cn } from '@/lib/utils'
 import type { DocumentTableColumnVisibility } from '@/features/documents/document-table-columns'
-import type { DocumentListItem } from '@/features/documents/types'
+import type {
+  DocumentListItem,
+  DocumentSortDirection,
+  DocumentSortField,
+  DocumentsColumnFilters,
+} from '@/features/documents/types'
 import { formatBytes } from '@/features/documents/utils/format-bytes'
+import { TableHeaderActionsCell } from '@/components/ui/TableHeaderActionsCell'
+import {
+  getColumnTagFilterValues,
+  hasActiveTableFilters,
+} from '@/lib/column-filter-utils'
 
 type DocumentsTableProps = {
   documents: DocumentListItem[]
   columnVisibility: DocumentTableColumnVisibility
+  columnFilters: DocumentsColumnFilters
+  sort: DocumentSortField | null
+  direction: DocumentSortDirection
+  tagOptions: Tag[]
+  onColumnSearchApply: (
+    column: 'name' | 'originalFilename',
+    value: string,
+  ) => void
+  onTagFilterApply: (tags: string[]) => void
+  onSortClick: (field: DocumentSortField) => void
+  onResetFilters?: () => void
   onEdit?: (document: DocumentListItem) => void
   onDelete?: (document: DocumentListItem) => void
   onDownload?: (document: DocumentListItem) => void
@@ -26,8 +49,8 @@ type DocumentsTableProps = {
   deletingId?: number | null
   editingId?: number | null
   isLoading?: boolean
+  isRefreshing?: boolean
   footer?: ReactNode
-  toolbar?: ReactNode
 }
 
 function formatDateTime(iso: string): string {
@@ -37,17 +60,29 @@ function formatDateTime(iso: string): string {
   }).format(new Date(iso))
 }
 
-const thClass = tableThClass
-
-const tdClass = tableTdClass
-
 function documentRowKey(doc: DocumentListItem): number {
   return doc.id
+}
+
+function sortStateFor(
+  sort: DocumentSortField | null,
+  direction: DocumentSortDirection,
+  field: DocumentSortField,
+) {
+  return sort === field ? direction : 'none'
 }
 
 export function DocumentsTable({
   documents,
   columnVisibility,
+  columnFilters,
+  sort,
+  direction,
+  tagOptions,
+  onColumnSearchApply,
+  onTagFilterApply,
+  onSortClick,
+  onResetFilters,
   onEdit,
   onDelete,
   onDownload,
@@ -55,73 +90,125 @@ export function DocumentsTable({
   deletingId = null,
   editingId = null,
   isLoading = false,
+  isRefreshing = false,
   footer,
-  toolbar,
 }: DocumentsTableProps) {
   const { isSelected, handleRowClick } = useTableRowSelection(documentRowKey)
 
   const show = (key: keyof DocumentTableColumnVisibility) =>
     columnVisibility[key]
+  const selectedTagFilters = getColumnTagFilterValues(columnFilters, 'tags')
+  const showResetFilters = hasActiveTableFilters({
+    columns: columnFilters,
+    sort,
+  })
 
   return (
     <DataTable
       isEmpty={documents.length === 0}
       isLoading={isLoading}
+      isRefreshing={isRefreshing}
       emptyMessage="No documents yet."
       loadingMessage="Loading documents…"
       footer={footer}
-      toolbar={toolbar}
     >
       <thead>
         <tr className={tableHeaderRowClass}>
           {show('id') && (
-            <th scope="col" className={thClass}>
-              ID
-            </th>
+            <TableColumnHeader
+              columnKey="id"
+              label="ID"
+              sortable
+              sortState={sortStateFor(sort, direction, 'id')}
+              onSortClick={() => onSortClick('id')}
+            />
           )}
           {show('name') && (
-            <th scope="col" className={thClass}>
-              Name
-            </th>
+            <TableColumnHeader
+              columnKey="name"
+              label="Name"
+              searchable
+              sortable
+              appliedSearch={columnFilters.name?.search ?? ''}
+              onSearchApply={(value) => onColumnSearchApply('name', value)}
+              sortState={sortStateFor(sort, direction, 'name')}
+              onSortClick={() => onSortClick('name')}
+              searchPlaceholder="Filter name…"
+            />
           )}
           {show('originalFilename') && (
-            <th scope="col" className={thClass}>
-              Original file
-            </th>
+            <TableColumnHeader
+              columnKey="originalFilename"
+              label="Original file"
+              searchable
+              sortable
+              appliedSearch={columnFilters.originalFilename?.search ?? ''}
+              onSearchApply={(value) =>
+                onColumnSearchApply('originalFilename', value)
+              }
+              sortState={sortStateFor(sort, direction, 'originalFilename')}
+              onSortClick={() => onSortClick('originalFilename')}
+              searchPlaceholder="Filter file…"
+            />
           )}
           {show('storagePath') && (
-            <th scope="col" className={thClass}>
+            <th scope="col" className={tableThClass}>
               Storage path
             </th>
           )}
           {show('size') && (
-            <th scope="col" className={thClass}>
-              Size
-            </th>
+            <TableColumnHeader
+              columnKey="size"
+              label="Size"
+              align="right"
+              sortable
+              sortState={sortStateFor(sort, direction, 'size')}
+              onSortClick={() => onSortClick('size')}
+            />
           )}
           {show('userId') && (
-            <th scope="col" className={thClass}>
+            <th scope="col" className={tableThClass}>
               User
             </th>
           )}
           {show('createdAt') && (
-            <th scope="col" className={thClass}>
-              Created
-            </th>
+            <TableColumnHeader
+              columnKey="createdAt"
+              label="Created"
+              sortable
+              sortState={sortStateFor(sort, direction, 'createdAt')}
+              onSortClick={() => onSortClick('createdAt')}
+            />
           )}
           {show('updatedAt') && (
-            <th scope="col" className={thClass}>
-              Updated
-            </th>
+            <TableColumnHeader
+              columnKey="updatedAt"
+              label="Updated"
+              sortable
+              sortState={sortStateFor(sort, direction, 'updatedAt')}
+              onSortClick={() => onSortClick('updatedAt')}
+            />
           )}
           {show('tags') && (
-            <th scope="col" className={thClass}>
-              Tags
-            </th>
+            <TableColumnHeader
+              columnKey="tags"
+              label="Tags"
+              multiSelectFilter
+              selectOptions={tagOptions.map((tag) => ({
+                value: tag.name,
+                label: tag.name,
+                backgroundColor: tag.backgroundColor,
+                textColor: tag.textColor,
+              }))}
+              selectValues={selectedTagFilters}
+              onMultiSelectApply={onTagFilterApply}
+              selectPlaceholder="All tags"
+            />
           )}
-          <th scope="col" className={cn(thClass, 'text-right')}>
-            Actions
-          </th>
+          <TableHeaderActionsCell
+            showResetFilters={showResetFilters}
+            onResetFilters={onResetFilters}
+          />
         </tr>
       </thead>
       <tbody>
@@ -139,7 +226,7 @@ export function DocumentsTable({
             {show('id') && (
               <td
                 className={cn(
-                  tdClass,
+                  tableTdClass,
                   'font-mono text-xs text-secondary-600',
                 )}
               >
@@ -149,7 +236,7 @@ export function DocumentsTable({
             {show('name') && (
               <td
                 className={cn(
-                  tdClass,
+                  tableTdClass,
                   'max-w-[12rem] truncate font-medium text-secondary-900 sm:max-w-none',
                 )}
               >
@@ -159,7 +246,7 @@ export function DocumentsTable({
             {show('originalFilename') && (
               <td
                 className={cn(
-                  tdClass,
+                  tableTdClass,
                   'max-w-[10rem] truncate text-secondary-700',
                 )}
               >
@@ -169,7 +256,7 @@ export function DocumentsTable({
             {show('storagePath') && (
               <td
                 className={cn(
-                  tdClass,
+                  tableTdClass,
                   'max-w-[14rem] truncate font-mono text-xs text-secondary-600',
                 )}
               >
@@ -177,29 +264,29 @@ export function DocumentsTable({
               </td>
             )}
             {show('size') && (
-              <td className={cn(tdClass, 'whitespace-nowrap text-secondary-700')}>
+              <td className={cn(tableTdClass, 'whitespace-nowrap text-secondary-700')}>
                 {formatBytes(doc.size)}
               </td>
             )}
             {show('userId') && (
-              <td className={cn(tdClass, 'whitespace-nowrap')}>
+              <td className={cn(tableTdClass, 'whitespace-nowrap')}>
                 <span className="font-medium text-secondary-900">
                   {doc.userLogin || '—'}
                 </span>
               </td>
             )}
             {show('createdAt') && (
-              <td className={cn(tdClass, 'whitespace-nowrap text-secondary-600')}>
+              <td className={cn(tableTdClass, 'whitespace-nowrap text-secondary-600')}>
                 {formatDateTime(doc.createdAt)}
               </td>
             )}
             {show('updatedAt') && (
-              <td className={cn(tdClass, 'whitespace-nowrap text-secondary-600')}>
+              <td className={cn(tableTdClass, 'whitespace-nowrap text-secondary-600')}>
                 {formatDateTime(doc.updatedAt)}
               </td>
             )}
             {show('tags') && (
-              <td className={tdClass}>
+              <td className={tableTdClass}>
                 <div className="flex max-w-[14rem] flex-wrap gap-1">
                   {doc.tags.length === 0 ? (
                     <span className="text-secondary-400">—</span>
@@ -216,13 +303,13 @@ export function DocumentsTable({
                 </div>
               </td>
             )}
-            <td className={cn(tdClass, 'text-right')}>
+            <td className={cn(tableTdClass, 'text-right')}>
               <div className="inline-flex gap-0.5">
                 <button
                   type="button"
                   aria-label={`Download ${doc.name}`}
                   disabled={
-                    isLoading ||
+                    isRefreshing ||
                     deletingId === doc.id ||
                     downloadingId === doc.id
                   }
@@ -238,7 +325,7 @@ export function DocumentsTable({
                   type="button"
                   aria-label={`Edit ${doc.name}`}
                   disabled={
-                    isLoading ||
+                    isRefreshing ||
                     deletingId === doc.id ||
                     downloadingId === doc.id
                   }
@@ -254,7 +341,7 @@ export function DocumentsTable({
                   type="button"
                   aria-label={`Delete ${doc.name}`}
                   disabled={
-                    isLoading ||
+                    isRefreshing ||
                     deletingId === doc.id ||
                     downloadingId === doc.id
                   }

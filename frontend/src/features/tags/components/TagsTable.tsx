@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { DataTable } from '@/components/ui/DataTable'
+import { TableColumnHeader } from '@/components/ui/TableColumnHeader'
 import {
   tableBodyRowActiveClass,
   tableBodyRowClass,
@@ -10,18 +11,29 @@ import {
   tableThClass,
 } from '@/components/ui/table-styles'
 import { useTableRowSelection } from '@/components/ui/use-table-row-selection'
-import { cn } from '@/lib/utils'
+import { TableHeaderActionsCell } from '@/components/ui/TableHeaderActionsCell'
+import { hasActiveColumnFilters } from '@/lib/column-filter-utils'
 import { TagBadge } from '@/features/tags/components/TagBadge'
-import type { Tag, TagTableColumnVisibility } from '@/features/tags/types'
+import { cn } from '@/lib/utils'
+import type {
+  Tag,
+  TagsColumnFilters,
+  TagTableColumnVisibility,
+} from '@/features/tags/types'
 
 type TagsTableProps = {
   tags: Tag[]
   columnVisibility: TagTableColumnVisibility
+  columnFilters: TagsColumnFilters
+  onColumnSearchApply: (value: string) => void
+  onResetFilters?: () => void
   onEdit?: (tag: Tag) => void
   onDelete?: (tag: Tag) => void
   deletingName?: string | null
   editingName?: string | null
   isLoading?: boolean
+  isRefreshing?: boolean
+  emptyMessage?: string
   footer?: ReactNode
 }
 
@@ -48,32 +60,44 @@ function tagRowKey(tag: Tag): string {
 export function TagsTable({
   tags,
   columnVisibility,
+  columnFilters,
+  onColumnSearchApply,
+  onResetFilters,
   onEdit,
   onDelete,
   deletingName = null,
   editingName = null,
   isLoading = false,
+  isRefreshing = false,
+  emptyMessage = 'No tags yet.',
   footer,
 }: TagsTableProps) {
   const { isSelected, handleRowClick } = useTableRowSelection(tagRowKey)
 
   const show = (key: keyof TagTableColumnVisibility) => columnVisibility[key]
+  const showResetFilters = hasActiveColumnFilters(columnFilters)
 
   return (
     <DataTable
       minWidthClass="min-w-[40rem]"
       isEmpty={tags.length === 0}
       isLoading={isLoading}
-      emptyMessage="No tags yet."
+      isRefreshing={isRefreshing}
+      emptyMessage={emptyMessage}
       loadingMessage="Loading tags…"
       footer={footer}
     >
       <thead>
         <tr className={tableHeaderRowClass}>
           {show('name') && (
-            <th scope="col" className={tableThClass}>
-              Name
-            </th>
+            <TableColumnHeader
+              columnKey="name"
+              label="Name"
+              searchable
+              appliedSearch={columnFilters.name?.search ?? ''}
+              onSearchApply={onColumnSearchApply}
+              searchPlaceholder="Filter name…"
+            />
           )}
           {show('backgroundColor') && (
             <th scope="col" className={tableThClass}>
@@ -90,9 +114,10 @@ export function TagsTable({
               Preview
             </th>
           )}
-          <th scope="col" className={cn(tableThClass, 'text-right')}>
-            Actions
-          </th>
+          <TableHeaderActionsCell
+            showResetFilters={showResetFilters}
+            onResetFilters={onResetFilters}
+          />
         </tr>
       </thead>
       <tbody>
@@ -141,7 +166,7 @@ export function TagsTable({
                 <button
                   type="button"
                   aria-label={`Edit ${tag.name}`}
-                  disabled={isLoading || deletingName === tag.name}
+                  disabled={isRefreshing || deletingName === tag.name}
                   onClick={(event) => {
                     event.stopPropagation()
                     onEdit?.(tag)
@@ -153,7 +178,7 @@ export function TagsTable({
                 <button
                   type="button"
                   aria-label={`Delete ${tag.name}`}
-                  disabled={isLoading || deletingName === tag.name}
+                  disabled={isRefreshing || deletingName === tag.name}
                   onClick={(event) => {
                     event.stopPropagation()
                     onDelete?.(tag)

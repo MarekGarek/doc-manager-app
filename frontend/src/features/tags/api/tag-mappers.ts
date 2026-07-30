@@ -44,9 +44,15 @@ export function mapTagsListFromApi(
 
 export function buildTagsListQueryParams(
   params: TagListParams,
-): Record<string, number> {
-  return {
+): Record<string, number | string> {
+  const query: Record<string, number | string> = {
     page: params.page,
     per_page: params.perPage,
   }
+
+  if (params.nameSearch.length > 0) {
+    query.search = params.nameSearch
+  }
+
+  return query
 }

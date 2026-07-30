@@ -68,6 +68,33 @@ class TagEndpointsTest extends TestCase
             ->assertJsonPath('data.0.name', 'Tag 11');
     }
 
+    public function test_index_filters_by_name_search(): void
+    {
+        Tag::query()->create([
+            'name' => 'Work',
+            'background_color' => '#000000',
+            'text_color' => '#ffffff',
+        ]);
+        Tag::query()->create([
+            'name' => 'Homework',
+            'background_color' => '#111111',
+            'text_color' => '#eeeeee',
+        ]);
+        Tag::query()->create([
+            'name' => 'Personal',
+            'background_color' => '#222222',
+            'text_color' => '#dddddd',
+        ]);
+
+        $response = $this->asAuthenticatedUser()
+            ->getJson('/api/tags?search=work&per_page=100');
+
+        $response->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.name', 'Homework')
+            ->assertJsonPath('data.1.name', 'Work');
+    }
+
     public function test_store_creates_tag_and_returns_201(): void
     {
         $response = $this->asAuthenticatedUser()->postJson('/api/tags', [

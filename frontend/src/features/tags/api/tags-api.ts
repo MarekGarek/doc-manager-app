@@ -29,7 +29,7 @@ export async function fetchTagsList(
 
 /** All tags for pickers and filters (up to API max per page). */
 export async function fetchTags(): Promise<Tag[]> {
-  const { items } = await fetchTagsList({ page: 1, perPage: 100 })
+  const { items } = await fetchTagsList({ page: 1, perPage: 100, nameSearch: '' })
   return items
 }
 

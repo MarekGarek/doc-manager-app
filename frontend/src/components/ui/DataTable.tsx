@@ -8,6 +8,7 @@ type DataTableProps = {
   emptyMessage?: string
   isEmpty?: boolean
   isLoading?: boolean
+  isRefreshing?: boolean
   loadingMessage?: string
   footer?: ReactNode
   toolbar?: ReactNode
@@ -20,6 +21,7 @@ export function DataTable({
   emptyMessage,
   isEmpty = false,
   isLoading = false,
+  isRefreshing = false,
   loadingMessage = 'Loading…',
   footer,
   toolbar,
@@ -32,7 +34,12 @@ export function DataTable({
       )}
     >
       {toolbar}
-      <div className="overflow-x-auto">
+      <div
+        className={cn(
+          'overflow-x-auto transition-opacity duration-200',
+          isRefreshing && 'pointer-events-none opacity-60',
+        )}
+      >
         <table
           className={cn('w-full border-collapse text-sm', minWidthClass)}
         >

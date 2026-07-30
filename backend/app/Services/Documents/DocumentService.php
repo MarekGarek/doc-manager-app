@@ -33,7 +33,7 @@ class DocumentService
      */
     public function listForUser(
         User $user,
-        ?string $tagName,
+        array $tagNames,
         int $page,
         int $perPage,
         string $sort,
@@ -44,8 +44,8 @@ class DocumentService
             ->where('user_id', $user->id)
             ->with(['tags', 'user:id,login']);
 
-        if ($tagName !== null && $tagName !== '') {
-            $query->whereHas('tags', fn ($q) => $q->where('tags.name', $tagName));
+        if (count($tagNames) > 0) {
+            $query->whereHas('tags', fn ($q) => $q->whereIn('tags.name', $tagNames));
         }
 
         foreach ($filters as $filter) {

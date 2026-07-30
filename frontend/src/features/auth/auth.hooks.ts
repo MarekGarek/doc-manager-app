@@ -8,6 +8,7 @@ import {
   register,
 } from '@/features/auth/api/auth-api'
 import { authKeys } from '@/features/auth/api/query-keys'
+import { listPagePreferencesKeys } from '@/features/list-page-preferences/api/query-keys'
 import type { RegisterFormValues } from '@/features/auth/schemas/auth-schemas'
 import type { LoginPayload } from '@/features/auth/types'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -60,6 +61,7 @@ function useLogout() {
     onSettled: () => {
       clearAuthToken()
       queryClient.removeQueries({ queryKey: authKeys.all })
+      queryClient.removeQueries({ queryKey: listPagePreferencesKeys.all })
       navigate('/login', { replace: true })
     },
     onError: (error) => {

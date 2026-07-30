@@ -22,8 +22,12 @@ class TagController extends Controller
         $validated = $request->validated();
         $page = (int) ($validated['page'] ?? 1);
         $perPage = (int) ($validated['per_page'] ?? 10);
+        $search = isset($validated['search']) ? trim((string) $validated['search']) : null;
+        if ($search === '') {
+            $search = null;
+        }
 
-        $paginator = $this->tagService->listPaginated($page, $perPage);
+        $paginator = $this->tagService->listPaginated($page, $perPage, $search);
 
         return response()->json($paginator);
     }

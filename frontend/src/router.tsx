@@ -6,7 +6,7 @@ import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { DocumentsPage } from '@/features/documents/pages/DocumentsPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { TagsPage } from '@/features/tags/pages/TagsPage'
-import { UsersPage } from '@/pages/UsersPage'
+import { UsersPage } from '@/features/users/pages/UsersPage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },

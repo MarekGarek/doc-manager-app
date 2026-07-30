@@ -51,7 +51,7 @@ export function AppSidebar() {
           aria-expanded={!sidebarCollapsed}
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className={cn(
-            'flex w-full items-center gap-3 rounded-md text-sm font-medium text-primary-100 transition-colors',
+            'flex w-full items-center gap-3 rounded-md text-sm font-medium text-white transition-colors',
             'hover:bg-primary-700/60',
             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300',
             sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'px-2.5 py-3',

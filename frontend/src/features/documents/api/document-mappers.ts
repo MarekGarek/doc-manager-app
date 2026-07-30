@@ -85,8 +85,8 @@ export function buildDocumentsListQueryParams(
     direction: params.direction,
   }
 
-  if (params.tag) {
-    query.tag = params.tag
+  if (params.tags && params.tags.length > 0) {
+    query.tags = params.tags
   }
 
   if (params.filters.length > 0) {

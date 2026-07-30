@@ -30,6 +30,9 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        $this->call(TagSeeder::class);
+        $this->call([
+            TagSeeder::class,
+            UserSeeder::class,
+        ]);
     }
 }

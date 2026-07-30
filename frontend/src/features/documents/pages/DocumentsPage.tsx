@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type SetStateAction } from 'react'
 import { Plus } from 'lucide-react'
 import { AppPageBackdrop } from '@/components/layout/AppPageBackdrop'
 import {
@@ -13,24 +13,24 @@ import {
 import { CreateDocumentModal } from '@/features/documents/components/CreateDocumentModal'
 import { DeleteDocumentModal } from '@/features/documents/components/DeleteDocumentModal'
 import { buildListParamsFromUiState } from '@/features/documents/build-documents-list-params'
-import { DocumentsListToolbar } from '@/features/documents/components/DocumentsListToolbar'
 import { DocumentsTable } from '@/features/documents/components/DocumentsTable'
 import { DocumentsTableColumnSettings } from '@/features/documents/components/DocumentsTableColumnSettings'
 import { EditDocumentModal } from '@/features/documents/components/EditDocumentModal'
-import { DEFAULT_DOCUMENT_TABLE_COLUMN_VISIBILITY } from '@/features/documents/document-table-columns'
 import {
   useDeleteDocument,
   useDocumentsList,
   useDownloadDocument,
 } from '@/features/documents/documents.hooks'
 import { useTags } from '@/features/tags/tags.hooks'
-import type {
-  DocumentListItem,
-  DocumentSortDirection,
-  DocumentSortField,
-} from '@/features/documents/types'
-
-const SEARCH_DEBOUNCE_MS = 300
+import type { DocumentListItem, DocumentSortField } from '@/features/documents/types'
+import { cycleColumnSort } from '@/lib/table-column-sort'
+import {
+  clearColumnFilters,
+  setColumnSearchFilter,
+  setColumnTagsFilter,
+} from '@/lib/column-filter-utils'
+import { usePersistedPagePreferences } from '@/lib/use-persisted-page-preferences'
+import { useUrlPageParam } from '@/lib/use-url-page-param'
 
 export function DocumentsPage() {
   const [createOpen, setCreateOpen] = useState(false)
@@ -38,29 +38,92 @@ export function DocumentsPage() {
     useState<DocumentListItem | null>(null)
   const [deletingDocument, setDeletingDocument] =
     useState<DocumentListItem | null>(null)
-  const [columnVisibility, setColumnVisibility] = useState(
-    DEFAULT_DOCUMENT_TABLE_COLUMN_VISIBILITY,
-  )
+  const [preferences, setPreferences, preferencesReady] =
+    usePersistedPagePreferences('documents')
+  const [page, setPage] = useUrlPageParam()
 
-  const [page, setPage] = useState(1)
-  const [perPage, setPerPage] = useState<TablePageSize>(10)
-  const [nameSearch, setNameSearch] = useState('')
-  const [debouncedNameSearch, setDebouncedNameSearch] = useState('')
-  const [tag, setTag] = useState<string | null>(null)
-  const [sort, setSort] = useState<DocumentSortField>('id')
-  const [direction, setDirection] =
-    useState<DocumentSortDirection>('asc')
+  const { columns: columnVisibility, perPage, filters } = preferences
+  const { sort, direction, columns: columnFilters } = filters
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedNameSearch(nameSearch)
-      setPage(1)
-    }, SEARCH_DEBOUNCE_MS)
-    return () => window.clearTimeout(timer)
-  }, [nameSearch])
+  const setColumnVisibility = (
+    value: SetStateAction<typeof columnVisibility>,
+  ) => {
+    setPreferences((current) => ({
+      ...current,
+      columns:
+        typeof value === 'function' ? value(current.columns) : value,
+    }))
+  }
 
   const handlePerPageChange = (nextPerPage: TablePageSize) => {
-    setPerPage(nextPerPage)
+    setPreferences((current) => ({
+      ...current,
+      perPage: nextPerPage,
+    }))
+    setPage(1)
+  }
+
+  const handleColumnSearchApply = (
+    column: 'name' | 'originalFilename',
+    value: string,
+  ) => {
+    setPreferences((current) => ({
+      ...current,
+      filters: {
+        ...current.filters,
+        columns: setColumnSearchFilter(current.filters.columns, column, value),
+      },
+    }))
+    setPage(1)
+  }
+
+  const handleTagFilterApply = (tags: string[]) => {
+    setPreferences((current) => ({
+      ...current,
+      filters: {
+        ...current.filters,
+        columns: setColumnTagsFilter(current.filters.columns, 'tags', tags),
+      },
+    }))
+    setPage(1)
+  }
+
+  const handleResetFilters = () => {
+    setPreferences(
+      (current) => ({
+        ...current,
+        filters: {
+          ...current.filters,
+          sort: null,
+          direction: 'asc',
+          columns: clearColumnFilters(),
+        },
+      }),
+      { persist: 'immediate' },
+    )
+    setPage(1)
+  }
+
+  const handleSortClick = (field: DocumentSortField) => {
+    setPreferences((current) => {
+      const currentSort =
+        current.filters.sort === null
+          ? null
+          : {
+              field: current.filters.sort,
+              direction: current.filters.direction,
+            }
+      const nextSort = cycleColumnSort(currentSort, field)
+
+      return {
+        ...current,
+        filters: {
+          ...current.filters,
+          sort: nextSort?.field ?? null,
+          direction: nextSort?.direction ?? 'asc',
+        },
+      }
+    })
     setPage(1)
   }
 
@@ -69,22 +132,31 @@ export function DocumentsPage() {
       buildListParamsFromUiState({
         page,
         perPage,
-        nameSearch: debouncedNameSearch,
-        tag,
         sort,
         direction,
+        columns: columnFilters,
       }),
-    [page, perPage, debouncedNameSearch, tag, sort, direction],
+    [page, perPage, sort, direction, columnFilters],
   )
 
-  const { data, isLoading, isFetching, isError } =
-    useDocumentsList(listParams)
+  const { data, isLoading, isFetching, isPlaceholderData, isError } =
+    useDocumentsList(listParams, preferencesReady)
   const { data: tags = [] } = useTags()
   const deleteDocument = useDeleteDocument()
   const downloadDocument = useDownloadDocument()
 
+  useEffect(() => {
+    if (!data?.lastPage) {
+      return
+    }
+
+    if (page > data.lastPage) {
+      setPage(data.lastPage)
+    }
+  }, [data?.lastPage, page, setPage])
+
   const tagOptions = useMemo(
-    () => tags.map((item) => item.name).sort((a, b) => a.localeCompare(b)),
+    () => [...tags].sort((a, b) => a.name.localeCompare(b.name)),
     [tags],
   )
 
@@ -103,7 +175,7 @@ export function DocumentsPage() {
     })
   }
 
-  const listBusy = isLoading || isFetching
+  const isListTransition = isFetching && isPlaceholderData
   const showPaginationFooter = (data?.total ?? 0) > 0
 
   return (
@@ -137,6 +209,14 @@ export function DocumentsPage() {
         <DocumentsTable
           documents={data?.items ?? []}
           columnVisibility={columnVisibility}
+          columnFilters={columnFilters}
+          sort={sort}
+          direction={direction}
+          tagOptions={tagOptions}
+          onColumnSearchApply={handleColumnSearchApply}
+          onTagFilterApply={handleTagFilterApply}
+          onSortClick={handleSortClick}
+          onResetFilters={handleResetFilters}
           onEdit={setEditingDocument}
           onDelete={handleDeleteRequest}
           onDownload={handleDownload}
@@ -147,53 +227,36 @@ export function DocumentsPage() {
           }
           editingId={editingDocument?.id ?? null}
           deletingId={deletingDocument?.id ?? null}
-          isLoading={listBusy}
-          toolbar={
-            <DocumentsListToolbar
-              attached
-              nameSearch={nameSearch}
-              onNameSearchChange={setNameSearch}
-              tag={tag}
-              onTagChange={(value) => {
-                setTag(value)
-                setPage(1)
-              }}
-              sort={sort}
-              onSortChange={(value) => {
-                setSort(value)
-                setPage(1)
-              }}
-              direction={direction}
-              onDirectionChange={(value) => {
-                setDirection(value)
-                setPage(1)
-              }}
-              tagOptions={tagOptions}
-            />
-          }
+          isLoading={isLoading}
+          isRefreshing={isListTransition}
           footer={
             showPaginationFooter ? (
               <TablePagination
-                page={data?.page ?? 1}
+                page={page}
                 lastPage={data?.lastPage ?? 1}
                 perPage={perPage}
                 onPageChange={setPage}
                 onPerPageChange={handlePerPageChange}
-                disabled={listBusy}
+                disabled={isListTransition}
                 ariaLabel="Documents pagination"
               />
             ) : undefined
           }
         />
-
       </div>
 
       <CreateDocumentModal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreated={() => {
-          setSort('id')
-          setDirection('asc')
+          setPreferences((current) => ({
+            ...current,
+            filters: {
+              ...current.filters,
+              sort: 'id',
+              direction: 'asc',
+            },
+          }))
           setPage(1)
         }}
       />

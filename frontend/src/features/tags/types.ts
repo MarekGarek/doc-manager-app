@@ -1,9 +1,12 @@
+import type { TablePageSize } from '@/lib/build-page-items'
+
 const DEFAULT_TAG_BACKGROUND_COLOR = '#fde68a'
 const DEFAULT_TAG_TEXT_COLOR = '#92400e'
 
 type TagListParams = {
   page: number
   perPage: number
+  nameSearch: string
 }
 
 type TagsListResponse = {
@@ -61,6 +64,24 @@ const DEFAULT_TAG_TABLE_COLUMN_VISIBILITY: TagTableColumnVisibility = {
   preview: true,
 }
 
+type TagColumnId = 'name'
+
+type TagColumnSearchFilter = {
+  search: string
+}
+
+type TagsColumnFilters = Partial<Record<TagColumnId, TagColumnSearchFilter>>
+
+type TagsListPageFilters = {
+  columns: TagsColumnFilters
+}
+
+type TagsListPagePreferences = {
+  columns: TagTableColumnVisibility
+  perPage: TablePageSize
+  filters: TagsListPageFilters
+}
+
 export {
   DEFAULT_TAG_BACKGROUND_COLOR,
   DEFAULT_TAG_TEXT_COLOR,
@@ -74,6 +95,10 @@ export type {
   UpdateTagPayload,
   TagTableColumnId,
   TagTableColumnVisibility,
+  TagColumnId,
+  TagsColumnFilters,
   TagListParams,
   TagsListResponse,
+  TagsListPageFilters,
+  TagsListPagePreferences,
 }

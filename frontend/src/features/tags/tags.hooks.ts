@@ -24,11 +24,13 @@ function useTags() {
   })
 }
 
-function useTagsList(params: TagListParams) {
+function useTagsList(params: TagListParams, enabled = true) {
   return useQuery({
     queryKey: tagKeys.list(params),
     queryFn: () => fetchTagsList(params),
     staleTime: 30_000,
+    placeholderData: (previous) => previous,
+    enabled,
   })
 }
 

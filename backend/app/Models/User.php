@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['login', 'password'])]
+#[Fillable(['login', 'password', 'list_page_preferences'])]
 #[Hidden(['password'])]
 class User extends Authenticatable
 {
@@ -27,6 +27,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'list_page_preferences' => 'array',
         ];
     }
 

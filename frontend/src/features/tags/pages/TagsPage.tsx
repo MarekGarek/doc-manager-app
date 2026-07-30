@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState, type SetStateAction } from 'react'
 import { Plus } from 'lucide-react'
 import { AppPageBackdrop } from '@/components/layout/AppPageBackdrop'
 import {
@@ -10,37 +10,98 @@ import {
   primaryListActionIconClass,
   type TablePageSize,
 } from '@/components/ui'
+import { buildTagsListParamsFromUiState } from '@/features/tags/build-tags-list-params'
 import { CreateTagModal } from '@/features/tags/components/CreateTagModal'
 import { DeleteTagModal } from '@/features/tags/components/DeleteTagModal'
 import { EditTagModal } from '@/features/tags/components/EditTagModal'
 import { TagsTable } from '@/features/tags/components/TagsTable'
 import { TagsTableColumnSettings } from '@/features/tags/components/TagsTableColumnSettings'
 import { useDeleteTag, useTagsList } from '@/features/tags/tags.hooks'
+import type { Tag } from '@/features/tags/types'
 import {
-  DEFAULT_TAG_TABLE_COLUMN_VISIBILITY,
-  type Tag,
-} from '@/features/tags/types'
+  clearColumnFilters,
+  setColumnSearchFilter,
+} from '@/lib/column-filter-utils'
+import { usePersistedPagePreferences } from '@/lib/use-persisted-page-preferences'
+import { useUrlPageParam } from '@/lib/use-url-page-param'
 
 export function TagsPage() {
   const [createOpen, setCreateOpen] = useState(false)
   const [editingTag, setEditingTag] = useState<Tag | null>(null)
   const [deletingTag, setDeletingTag] = useState<Tag | null>(null)
-  const [columnVisibility, setColumnVisibility] = useState(
-    DEFAULT_TAG_TABLE_COLUMN_VISIBILITY,
-  )
-  const [page, setPage] = useState(1)
-  const [perPage, setPerPage] = useState<TablePageSize>(10)
+  const [preferences, setPreferences, preferencesReady] =
+    usePersistedPagePreferences('tags')
+  const [page, setPage] = useUrlPageParam()
 
-  const { data, isLoading, isFetching, isError } = useTagsList({
-    page,
-    perPage,
-  })
-  const deleteTag = useDeleteTag()
+  const { columns: columnVisibility, perPage, filters } = preferences
+  const { columns: columnFilters } = filters
+
+  const setColumnVisibility = (
+    value: SetStateAction<typeof columnVisibility>,
+  ) => {
+    setPreferences((current) => ({
+      ...current,
+      columns:
+        typeof value === 'function' ? value(current.columns) : value,
+    }))
+  }
 
   const handlePerPageChange = (nextPerPage: TablePageSize) => {
-    setPerPage(nextPerPage)
+    setPreferences((current) => ({
+      ...current,
+      perPage: nextPerPage,
+    }))
     setPage(1)
   }
+
+  const handleColumnSearchApply = (value: string) => {
+    setPreferences((current) => ({
+      ...current,
+      filters: {
+        ...current.filters,
+        columns: setColumnSearchFilter(current.filters.columns, 'name', value),
+      },
+    }))
+    setPage(1)
+  }
+
+  const handleResetFilters = () => {
+    setPreferences(
+      (current) => ({
+        ...current,
+        filters: {
+          ...current.filters,
+          columns: clearColumnFilters(),
+        },
+      }),
+      { persist: 'immediate' },
+    )
+    setPage(1)
+  }
+
+  const listParams = useMemo(
+    () =>
+      buildTagsListParamsFromUiState({
+        page,
+        perPage,
+        columns: columnFilters,
+      }),
+    [page, perPage, columnFilters],
+  )
+
+  const { data, isLoading, isFetching, isPlaceholderData, isError } =
+    useTagsList(listParams, preferencesReady)
+  const deleteTag = useDeleteTag()
+
+  useEffect(() => {
+    if (!data?.lastPage) {
+      return
+    }
+
+    if (page > data.lastPage) {
+      setPage(data.lastPage)
+    }
+  }, [data?.lastPage, page, setPage])
 
   const handleDeleteRequest = (tag: Tag) => {
     setDeletingTag(tag)
@@ -53,9 +114,13 @@ export function TagsPage() {
     })
   }
 
-  const listBusy = isLoading || isFetching
   const tags = data?.items ?? []
+  const isListTransition = isFetching && isPlaceholderData
   const showPaginationFooter = (data?.total ?? 0) > 0
+  const hasActiveSearch = (columnFilters.name?.search?.trim().length ?? 0) > 0
+  const emptyMessage = hasActiveSearch
+    ? 'No tags match your search.'
+    : 'No tags yet.'
 
   return (
     <AppPageBackdrop>
@@ -88,20 +153,25 @@ export function TagsPage() {
         <TagsTable
           tags={tags}
           columnVisibility={columnVisibility}
+          columnFilters={columnFilters}
+          onColumnSearchApply={handleColumnSearchApply}
+          onResetFilters={handleResetFilters}
           onEdit={setEditingTag}
           onDelete={handleDeleteRequest}
           editingName={editingTag?.name ?? null}
           deletingName={deletingTag?.name ?? null}
-          isLoading={listBusy}
+          isLoading={isLoading}
+          isRefreshing={isListTransition}
+          emptyMessage={emptyMessage}
           footer={
             showPaginationFooter ? (
               <TablePagination
-                page={data?.page ?? 1}
+                page={page}
                 lastPage={data?.lastPage ?? 1}
                 perPage={perPage}
                 onPageChange={setPage}
                 onPerPageChange={handlePerPageChange}
-                disabled={listBusy}
+                disabled={isListTransition}
                 ariaLabel="Tags pagination"
               />
             ) : undefined

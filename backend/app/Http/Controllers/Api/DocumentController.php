@@ -25,7 +25,10 @@ class DocumentController extends Controller
         $validated = $request->validated();
         $page = (int) ($validated['page'] ?? 1);
         $perPage = (int) ($validated['per_page'] ?? 10);
-        $tag = $validated['tag'] ?? null;
+        $tagNames = $validated['tags'] ?? [];
+        if (count($tagNames) === 0 && ! empty($validated['tag'] ?? null)) {
+            $tagNames = [(string) $validated['tag']];
+        }
         $sort = (string) ($validated['sort'] ?? 'id');
         $direction = (string) ($validated['direction'] ?? 'asc');
         /** @var list<array{field: string, operator: string, value: string}> $filters */
@@ -33,7 +36,7 @@ class DocumentController extends Controller
 
         $paginator = $this->documentService->listForUser(
             $request->user(),
-            $tag,
+            $tagNames,
             $page,
             $perPage,
             $sort,

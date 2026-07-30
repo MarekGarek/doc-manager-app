@@ -24,6 +24,16 @@ export {
 } from './TablePagination'
 export { TableColumnSettings } from './TableColumnSettings'
 export {
+  TableFiltersResetButton,
+  TableHeaderActionsCell,
+} from './TableHeaderActionsCell'
+export {
+  TableColumnHeader,
+  type TableColumnHeaderProps,
+  type TableColumnHeaderSortState,
+  type TableColumnSelectOption,
+} from './TableColumnHeader'
+export {
   tableBodyRowActiveClass,
   tableBodyRowClass,
   tableBodyRowSelectedClass,

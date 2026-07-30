@@ -16,11 +16,12 @@ import type {
 } from '@/features/documents/types'
 import { getApiErrorMessage } from '@/lib/api-error'
 
-function useDocumentsList(params: DocumentListParams) {
+function useDocumentsList(params: DocumentListParams, enabled = true) {
   return useQuery({
     queryKey: documentKeys.list(params),
     queryFn: () => fetchDocuments(params),
     placeholderData: (previous) => previous,
+    enabled,
   })
 }
 
