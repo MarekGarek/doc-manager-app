@@ -1,14 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\UpdateListPagePreferencesRequest;
 use App\Services\Users\ListPagePreferencesService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class ListPagePreferencesController extends Controller
+class ListPagePreferencesController
 {
     public function __construct(
         private readonly ListPagePreferencesService $listPagePreferencesService,

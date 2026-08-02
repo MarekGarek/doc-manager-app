@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\TagController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->prefix('tags')->group(function () {

@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\ListPagePreferencesController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ListPagePreferencesController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {

@@ -4,7 +4,7 @@ import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { DocumentsPage } from '@/features/documents/pages/DocumentsPage'
-import { NotFoundPage } from '@/pages/NotFoundPage'
+import { NotFoundPage } from '@/components/errors/NotFoundPage'
 import { TagsPage } from '@/features/tags/pages/TagsPage'
 import { UsersPage } from '@/features/users/pages/UsersPage'
 

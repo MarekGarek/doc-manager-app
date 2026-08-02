@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Tags\IndexTagsRequest;
 use App\Http\Requests\Tags\StoreTagRequest;
 use App\Http\Requests\Tags\UpdateTagRequest;
@@ -10,7 +9,7 @@ use App\Models\Tag;
 use App\Services\Tags\TagService;
 use Illuminate\Http\JsonResponse;
 
-class TagController extends Controller
+class TagController
 {
     public function __construct(private readonly TagService $tagService)
     {

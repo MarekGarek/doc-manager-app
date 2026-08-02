@@ -1,13 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\IndexUsersRequest;
 use App\Services\Users\UserService;
 use Illuminate\Http\JsonResponse;
 
-class UserController extends Controller
+class UserController
 {
     public function __construct(private readonly UserService $userService)
     {

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { appNavItems } from '@/components/layout/app-nav'
-import { useAppShell } from '@/components/layout/app-shell.hooks'
+import { useAppShell } from '@/components/layout/app-shell-context'
 import { cn } from '@/lib/utils'
 
 export function AppSidebar() {

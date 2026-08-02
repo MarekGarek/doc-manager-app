@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\DocumentController;
+use App\Http\Controllers\DocumentController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->prefix('documents')->group(function () {
