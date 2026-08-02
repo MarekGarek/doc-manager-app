@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type SetStateAction } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Tag as TagIcon } from 'lucide-react'
 import { AppPageBackdrop } from '@/components/layout/AppPageBackdrop'
 import {
   PageHeading,
@@ -39,11 +39,14 @@ export function TagsPage() {
   const setColumnVisibility = (
     value: SetStateAction<typeof columnVisibility>,
   ) => {
-    setPreferences((current) => ({
-      ...current,
-      columns:
-        typeof value === 'function' ? value(current.columns) : value,
-    }))
+    setPreferences(
+      (current) => ({
+        ...current,
+        columns:
+          typeof value === 'function' ? value(current.columns) : value,
+      }),
+      { persist: 'immediate' },
+    )
   }
 
   const handlePerPageChange = (nextPerPage: TablePageSize) => {
@@ -126,7 +129,9 @@ export function TagsPage() {
     <AppPageBackdrop>
       <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-1 flex-col gap-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <PageHeading className="min-w-0 flex-1">Tags</PageHeading>
+          <PageHeading className="min-w-0 flex-1" icon={TagIcon}>
+            Tags
+          </PageHeading>
           <div className={listPageActionsRowClass}>
             <PrimarySweepButton
               type="button"

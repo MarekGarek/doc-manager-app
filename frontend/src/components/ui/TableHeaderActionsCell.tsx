@@ -28,7 +28,7 @@ function TableFiltersResetButton({
       <span
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute bottom-full right-0 z-10 mb-1.5 whitespace-nowrap',
+          'pointer-events-none absolute top-full right-0 z-10 mt-1.5 whitespace-nowrap',
           'rounded border border-secondary-600 bg-secondary-800 px-1.5 py-0.5',
           'text-[0.625rem] font-medium normal-case tracking-normal text-secondary-100 shadow-sm',
           'opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100',
@@ -55,8 +55,8 @@ function TableHeaderActionsCell({
   className,
 }: TableHeaderActionsCellProps) {
   return (
-    <th scope="col" className={cn(tableThClass, 'text-right', className)}>
-      <div className="inline-flex items-center justify-end gap-1.5">
+    <th scope="col" className={cn(tableThClass, className)}>
+      <div className="inline-flex items-center justify-start gap-1.5">
         {label ? <span>{label}</span> : null}
         {showResetFilters && onResetFilters ? (
           <TableFiltersResetButton onClick={onResetFilters} />

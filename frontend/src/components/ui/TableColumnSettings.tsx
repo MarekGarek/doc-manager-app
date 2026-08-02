@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Settings } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import {
@@ -33,17 +33,37 @@ export function TableColumnSettings<T extends string>({
   const rootRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
 
+  // Buffer changes locally while the menu is open so every checkbox click
+  // only updates the UI. The committed onChange (which triggers a save)
+  // fires exactly once, when the menu closes.
+  const [pendingVisibility, setPendingVisibility] = useState(visibility)
+  const pendingVisibilityRef = useRef(visibility)
+  pendingVisibilityRef.current = pendingVisibility
+  const visibilityRef = useRef(visibility)
+  visibilityRef.current = visibility
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
+
+  const closeAndCommit = useCallback(() => {
+    setOpen(false)
+    if (pendingVisibilityRef.current !== visibilityRef.current) {
+      onChangeRef.current(pendingVisibilityRef.current)
+    }
+  }, [])
+
   useEffect(() => {
     if (!open) return
 
+    setPendingVisibility(visibilityRef.current)
+
     const onPointerDown = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false)
+        closeAndCommit()
       }
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') closeAndCommit()
     }
 
     document.addEventListener('mousedown', onPointerDown)
@@ -56,10 +76,10 @@ export function TableColumnSettings<T extends string>({
 
   const toggleColumn = (columnId: T) => {
     if (lockedColumns.includes(columnId)) return
-    onChange({
-      ...visibility,
-      [columnId]: !visibility[columnId],
-    })
+    setPendingVisibility((current) => ({
+      ...current,
+      [columnId]: !current[columnId],
+    }))
   }
 
   return (
@@ -72,7 +92,13 @@ export function TableColumnSettings<T extends string>({
         aria-haspopup="menu"
         aria-controls={menuId}
         aria-label={ariaLabel}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (open) {
+            closeAndCommit()
+          } else {
+            setOpen(true)
+          }
+        }}
       >
         <Settings className={listPageIconClass} aria-hidden />
       </Button>
@@ -89,7 +115,7 @@ export function TableColumnSettings<T extends string>({
           <ul className="max-h-64 overflow-y-auto">
             {columnIds.map((columnId) => {
               const locked = lockedColumns.includes(columnId)
-              const checked = visibility[columnId]
+              const checked = pendingVisibility[columnId]
               return (
                 <li key={columnId}>
                   <label

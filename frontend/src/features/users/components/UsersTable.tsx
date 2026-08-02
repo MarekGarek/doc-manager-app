@@ -108,7 +108,6 @@ export function UsersTable({
           <TableColumnHeader
             columnKey="fileCount"
             label="Files"
-            align="right"
             sortable
             sortState={sort === 'fileCount' ? direction : 'none'}
             onSortClick={() => onSortClick('fileCount')}
@@ -116,7 +115,6 @@ export function UsersTable({
           <TableColumnHeader
             columnKey="fileSize"
             label="Total size"
-            align="right"
             sortable
             sortState={sort === 'fileSize' ? direction : 'none'}
             onSortClick={() => onSortClick('fileSize')}
@@ -151,10 +149,10 @@ export function UsersTable({
             <td className={tableTdClass}>
               <SignedInBadge signedIn={user.isSignedIn} />
             </td>
-            <td className={cn(tableTdClass, 'text-right tabular-nums')}>
+            <td className={cn(tableTdClass, 'tabular-nums')}>
               {user.fileCount}
             </td>
-            <td className={cn(tableTdClass, 'text-right tabular-nums')}>
+            <td className={cn(tableTdClass, 'tabular-nums')}>
               {formatBytes(user.fileSize)}
             </td>
             {showResetFilters && <td className="w-px p-0" aria-hidden />}

@@ -8,7 +8,6 @@ import {
   register,
 } from '@/features/auth/api/auth-api'
 import { authKeys } from '@/features/auth/api/query-keys'
-import { listPagePreferencesKeys } from '@/features/list-page-preferences/api/query-keys'
 import type { RegisterFormValues } from '@/features/auth/schemas/auth-schemas'
 import type { LoginPayload } from '@/features/auth/types'
 import { getApiErrorMessage } from '@/lib/api-error'
@@ -42,6 +41,7 @@ function useLogin() {
     mutationFn: (payload: LoginPayload) => login(payload),
     onSuccess: (data) => {
       setAuthToken(data.token)
+      queryClient.clear()
       queryClient.setQueryData(authKeys.session(), data.user)
       toast.success('Signed in successfully')
       navigate('/documents', { replace: true })
@@ -60,8 +60,7 @@ function useLogout() {
     mutationFn: logout,
     onSettled: () => {
       clearAuthToken()
-      queryClient.removeQueries({ queryKey: authKeys.all })
-      queryClient.removeQueries({ queryKey: listPagePreferencesKeys.all })
+      queryClient.clear()
       navigate('/login', { replace: true })
     },
     onError: (error) => {
@@ -83,6 +82,7 @@ function useRegister() {
       }),
     onSuccess: (data) => {
       setAuthToken(data.token)
+      queryClient.clear()
       queryClient.setQueryData(authKeys.session(), data.user)
       toast.success('Account created')
       navigate('/documents', { replace: true })

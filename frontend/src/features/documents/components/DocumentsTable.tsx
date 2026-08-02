@@ -160,7 +160,6 @@ export function DocumentsTable({
             <TableColumnHeader
               columnKey="size"
               label="Size"
-              align="right"
               sortable
               sortState={sortStateFor(sort, direction, 'size')}
               onSortClick={() => onSortClick('size')}
@@ -303,7 +302,7 @@ export function DocumentsTable({
                 </div>
               </td>
             )}
-            <td className={cn(tableTdClass, 'text-right')}>
+            <td className={tableTdClass}>
               <div className="inline-flex gap-0.5">
                 <button
                   type="button"

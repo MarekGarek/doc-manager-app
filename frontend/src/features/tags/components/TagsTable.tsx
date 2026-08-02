@@ -161,7 +161,7 @@ export function TagsTable({
                 />
               </td>
             )}
-            <td className={cn(tableTdClass, 'text-right')}>
+            <td className={tableTdClass}>
               <div className="inline-flex gap-0.5">
                 <button
                   type="button"

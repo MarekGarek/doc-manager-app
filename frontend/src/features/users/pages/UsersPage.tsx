@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { Users } from 'lucide-react'
 import { AppPageBackdrop } from '@/components/layout/AppPageBackdrop'
 import {
   PageHeading,
@@ -113,7 +114,7 @@ export function UsersPage() {
   return (
     <AppPageBackdrop>
       <div className="mx-auto flex w-full min-w-0 max-w-[90rem] flex-1 flex-col gap-5">
-        <PageHeading>Users</PageHeading>
+        <PageHeading icon={Users}>Users</PageHeading>
 
         {isError && (
           <p className="text-sm text-danger-700" role="alert">

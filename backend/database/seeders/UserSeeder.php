@@ -7,12 +7,20 @@ use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
-    public const TEST_PASSWORD = 'test';
+    /**
+     * @var list<array{login: string, password: string}>
+     */
+    public const CORE_USERS = [
+        ['login' => 'Test', 'password' => 'test'],
+        ['login' => 'User', 'password' => 'user'],
+    ];
+
+    public const EXTRA_PASSWORD = 'test';
 
     /**
      * @var list<string>
      */
-    public const TEST_LOGINS = [
+    public const EXTRA_LOGINS = [
         'captain_paperclip',
         'doc_wizard',
         'file_ninja',
@@ -25,17 +33,21 @@ class UserSeeder extends Seeder
         'tab_leader',
         'staple_fairy',
         'clipboard_captain',
-        'binder_bandit',
-        'index_icon',
-        'stamp_sorcerer',
     ];
 
     public function run(): void
     {
-        foreach (self::TEST_LOGINS as $login) {
+        foreach (self::CORE_USERS as $attributes) {
+            User::query()->updateOrCreate(
+                ['login' => $attributes['login']],
+                ['password' => $attributes['password']],
+            );
+        }
+
+        foreach (self::EXTRA_LOGINS as $login) {
             User::query()->updateOrCreate(
                 ['login' => $login],
-                ['password' => self::TEST_PASSWORD],
+                ['password' => self::EXTRA_PASSWORD],
             );
         }
     }
