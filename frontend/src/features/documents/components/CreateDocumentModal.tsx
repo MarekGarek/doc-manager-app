@@ -5,6 +5,7 @@ import { DocumentTagsPicker } from '@/features/documents/components/DocumentTags
 import { useCreateDocument } from '@/features/documents/documents.hooks'
 import { formatBytes } from '@/features/documents/utils/format-bytes'
 import { useTags } from '@/features/tags/tags.hooks'
+import { getDocumentNameError } from '@/features/documents/validate-document-name'
 import { cn } from '@/lib/utils'
 
 type CreateDocumentModalProps = {
@@ -29,22 +30,27 @@ export function CreateDocumentModal({
   const fileId = useId()
   const [name, setName] = useState('')
   const [nameTouched, setNameTouched] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [selectedTagNames, setSelectedTagNames] = useState<string[]>([])
   const { data: currentUser } = useAuthSession()
   const { data: tags = [], isLoading: tagsLoading } = useTags()
   const createDocument = useCreateDocument()
+  const nameError = getDocumentNameError(name)
+  const showNameError = (nameTouched || submitted) && nameError !== null
 
   const resetForm = () => {
     setName('')
     setNameTouched(false)
+    setSubmitted(false)
     setFile(null)
     setSelectedTagNames([])
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!file) return
+    setSubmitted(true)
+    if (!file || nameError !== null) return
 
     createDocument.mutate(
       { name: name.trim(), file, tags: selectedTagNames },
@@ -122,12 +128,19 @@ export function CreateDocumentModal({
             placeholder="Taken from the file name — you can edit it"
             required
             autoComplete="off"
+            aria-invalid={showNameError}
+            className={cn(showNameError && 'border-danger-600')}
             value={name}
             onChange={(event) => {
               setNameTouched(true)
               setName(event.target.value)
             }}
           />
+          {showNameError && (
+            <p className="text-xs text-danger-700" role="alert">
+              {nameError}
+            </p>
+          )}
         </div>
 
         <div className="rounded-md border border-secondary-200 bg-primary-50/60 px-2.5 py-2">

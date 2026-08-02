@@ -98,7 +98,7 @@ class DocumentController extends Controller
 
         return Storage::disk('local')->download(
             $document->storage_path,
-            $document->original_filename,
+            $this->documentService->downloadFilename($document),
         );
     }
 }

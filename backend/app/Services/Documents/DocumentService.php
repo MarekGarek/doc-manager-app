@@ -141,6 +141,19 @@ class DocumentService
         }
     }
 
+    /**
+     * Builds the file name used when downloading a document: the user-set
+     * display name, with the original file's extension appended.
+     */
+    public function downloadFilename(Document $document): string
+    {
+        $extension = pathinfo($document->original_filename, PATHINFO_EXTENSION);
+
+        return $extension === ''
+            ? $document->name
+            : sprintf('%s.%s', $document->name, $extension);
+    }
+
     private function storeUploadedFile(User $user, UploadedFile $file): string
     {
         $directory = sprintf('documents/%d/%s', $user->id, Str::uuid());

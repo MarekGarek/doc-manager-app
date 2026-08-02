@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Documents;
 
+use App\Rules\ValidFilenameRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDocumentRequest extends FormRequest
@@ -17,7 +18,7 @@ class StoreDocumentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new ValidFilenameRule],
             'file' => ['required', 'file'],
             'tags' => ['sometimes', 'array'],
             'tags.*' => ['string', 'max:100', 'exists:tags,name'],

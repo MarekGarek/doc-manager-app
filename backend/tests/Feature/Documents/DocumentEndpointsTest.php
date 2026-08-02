@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class DocumentEndpointsTest extends TestCase
 {
@@ -251,6 +252,63 @@ class DocumentEndpointsTest extends TestCase
             ->assertJsonValidationErrors(['tags.0']);
     }
 
+    /**
+     * @return list<array{0: string}>
+     */
+    public static function invalidFilenameProvider(): array
+    {
+        return [
+            'forbidden character <' => ['Report <final>'],
+            'forbidden character >' => ['Report >final'],
+            'forbidden character colon' => ['Report: final'],
+            'forbidden character quote' => ['Report "final"'],
+            'forbidden character slash' => ['Report/final'],
+            'forbidden character backslash' => ['Report\\final'],
+            'forbidden character pipe' => ['Report|final'],
+            'forbidden character question mark' => ['Report?'],
+            'forbidden character asterisk' => ['Report*'],
+            'trailing dot' => ['Report.'],
+            'reserved device name' => ['CON'],
+            'blank after trim' => ['   '],
+        ];
+    }
+
+    #[DataProvider('invalidFilenameProvider')]
+    public function test_store_rejects_names_that_are_not_valid_file_names(string $invalidName): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+        $file = UploadedFile::fake()->create('file.txt', 10, 'text/plain');
+
+        $this->asUser($user)->post('/api/documents', [
+            'name' => $invalidName,
+            'file' => $file,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+    }
+
+    #[DataProvider('invalidFilenameProvider')]
+    public function test_update_rejects_names_that_are_not_valid_file_names(string $invalidName): void
+    {
+        $user = User::factory()->create();
+
+        $document = Document::query()->create([
+            'user_id' => $user->id,
+            'name' => 'Original name',
+            'storage_path' => 'documents/1/a/file.txt',
+            'original_filename' => 'file.txt',
+            'size' => 10,
+        ]);
+
+        $this->asUser($user)->putJson("/api/documents/{$document->id}", [
+            'name' => $invalidName,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+    }
+
     public function test_store_creates_document_with_tags_and_persists_file(): void
     {
         Storage::fake('local');
@@ -442,7 +500,7 @@ class DocumentEndpointsTest extends TestCase
         $this->getJson("/api/documents/{$document->id}")->assertUnauthorized();
     }
 
-    public function test_download_returns_file_with_original_filename(): void
+    public function test_download_returns_file_named_after_document_name(): void
     {
         Storage::fake('local');
 
@@ -461,8 +519,30 @@ class DocumentEndpointsTest extends TestCase
         $response = $this->asUser($user)->get("/api/documents/{$document->id}/download");
 
         $response->assertOk()
-            ->assertDownload('notes.txt');
+            ->assertDownload('Notes.txt');
         $this->assertSame('test', $response->streamedContent());
+    }
+
+    public function test_download_uses_document_name_even_without_extension(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+        $path = 'documents/1/test/data';
+        Storage::disk('local')->put($path, 'test');
+
+        $document = Document::query()->create([
+            'user_id' => $user->id,
+            'name' => 'Plain data',
+            'storage_path' => $path,
+            'original_filename' => 'data',
+            'size' => 4,
+        ]);
+
+        $response = $this->asUser($user)->get("/api/documents/{$document->id}/download");
+
+        $response->assertOk()
+            ->assertDownload('Plain data');
     }
 
     public function test_download_returns_not_found_for_other_users_document(): void

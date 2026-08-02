@@ -3,6 +3,7 @@ import { Button, Input, Modal, modalFormBodyClass, modalFormPanelClass } from '@
 import { DocumentTagsPicker } from '@/features/documents/components/DocumentTagsPicker'
 import { useUpdateDocument } from '@/features/documents/documents.hooks'
 import { useTags } from '@/features/tags/tags.hooks'
+import { getDocumentNameError } from '@/features/documents/validate-document-name'
 import type { DocumentListItem } from '@/features/documents/types'
 import { cn } from '@/lib/utils'
 
@@ -24,13 +25,19 @@ function EditDocumentForm({
 }: EditDocumentFormProps) {
   const nameId = useId()
   const [name, setName] = useState(document.name)
+  const [nameTouched, setNameTouched] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const [selectedTagNames, setSelectedTagNames] = useState(() =>
     document.tags.map((tag) => tag.name),
   )
   const { data: tags = [] } = useTags()
+  const nameError = getDocumentNameError(name)
+  const showNameError = (nameTouched || submitted) && nameError !== null
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setSubmitted(true)
+    if (nameError !== null) return
 
     updateDocument.mutate(
       {
@@ -60,9 +67,19 @@ function EditDocumentForm({
           name="name"
           required
           autoComplete="off"
+          aria-invalid={showNameError}
+          className={cn(showNameError && 'border-danger-600')}
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setNameTouched(true)
+            setName(event.target.value)
+          }}
         />
+        {showNameError && (
+          <p className="text-xs text-danger-700" role="alert">
+            {nameError}
+          </p>
+        )}
       </div>
 
       <DocumentTagsPicker
